@@ -337,8 +337,139 @@
 
         const GABUNGAN_IDS = new Set(['177738', '161025', '182059', '187339', '161533', '184503']);
 
+        function extractDriveIdRuang(url) {
+            if (!url) return '';
+            const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+            return m ? m[1] : String(url).trim();
+        }
+
+        function normNamaKombel(s) {
+            return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        function getMergedSesiList(k) {
+            const merged = new Map();
+            const sources = [gSesiKombels[k.primary_id]];
+            if (k.secondary_id && gSesiKombels[k.secondary_id]) {
+                sources.push(gSesiKombels[k.secondary_id]);
+            }
+            sources.forEach(obj => {
+                if (!obj) return;
+                Object.entries(obj).forEach(([sKey, s]) => {
+                    if (!s) return;
+                    const dedupKey = s.link_rekaman ? extractDriveIdRuang(s.link_rekaman) : sKey;
+                    if (!merged.has(dedupKey)) {
+                        merged.set(dedupKey, { key: sKey, ...s });
+                    }
+                });
+            });
+            return Array.from(merged.values());
+        }
+
+        async function mergeDriveBaselineIntoSesi() {
+            try {
+                const [resBase, resBor] = await Promise.all([
+                    fetch('./arsip_rekaman_baseline.json'),
+                    fetch('./rekap_bor_kombel.json')
+                ]);
+                if (!resBase.ok) return;
+                const baseList = await resBase.json();
+                const borList = resBor.ok ? await resBor.json() : [];
+
+                const rawIdToPrimary = {};
+                const codeToPrimary = {};
+                const nameEntries = [];
+
+                gKelasList54.forEach(k => {
+                    rawIdToPrimary[k.primary_id] = k.primary_id;
+                    if (k.secondary_id) rawIdToPrimary[k.secondary_id] = k.primary_id;
+
+                    const names = [k.nama_kelas];
+                    if (gMasterKombels[k.primary_id]?.nama_kombel) names.push(gMasterKombels[k.primary_id].nama_kombel);
+                    if (k.secondary_id && gMasterKombels[k.secondary_id]?.nama_kombel) names.push(gMasterKombels[k.secondary_id].nama_kombel);
+                    names.forEach(nm => {
+                        const n = normNamaKombel(nm);
+                        if (n) nameEntries.push({ norm: n, primaryId: k.primary_id });
+                    });
+
+                    const checkLinks = [k.link_gmeet];
+                    if (Array.isArray(k.bor_links)) k.bor_links.forEach(b => checkLinks.push(b.link || b.code));
+                    checkLinks.forEach(lk => {
+                        const m = String(lk || '').match(/([a-z]{3}-[a-z]{4}-[a-z]{3})/);
+                        if (m) codeToPrimary[m[1]] = k.primary_id;
+                    });
+                });
+
+                if (Array.isArray(borList)) {
+                    borList.forEach(b => {
+                        const target = rawIdToPrimary[b.id] || b.id;
+                        if (Array.isArray(b.bor_links)) {
+                            b.bor_links.forEach(bl => {
+                                if (bl.code) codeToPrimary[bl.code] = target;
+                            });
+                        }
+                    });
+                }
+
+                // Kumpulkan ID Drive yang sudah ada per primary_id
+                const existingDriveIds = {};
+                gKelasList54.forEach(k => {
+                    const set = new Set();
+                    getMergedSesiList(k).forEach(s => {
+                        if (s.link_rekaman) set.add(extractDriveIdRuang(s.link_rekaman));
+                    });
+                    existingDriveIds[k.primary_id] = set;
+                });
+
+                baseList.forEach(r => {
+                    if (!r || r.kategori !== 'PM-KKA Reguler' || !r.id) return;
+                    let targetId = null;
+
+                    const mCode = String(r.judul || '').match(/\[([a-z]{3}-[a-z]{4}-[a-z]{3})\]/);
+                    if (mCode && codeToPrimary[mCode[1]]) {
+                        targetId = codeToPrimary[mCode[1]];
+                    } else {
+                        const ns = normNamaKombel(r.sumber);
+                        const exact = nameEntries.find(e => e.norm === ns);
+                        if (exact) {
+                            targetId = exact.primaryId;
+                        } else {
+                            const partial = nameEntries.find(e => e.norm.includes(ns) || ns.includes(e.norm));
+                            if (partial) targetId = partial.primaryId;
+                        }
+                    }
+
+                    if (!targetId) return;
+                    if (!existingDriveIds[targetId]) existingDriveIds[targetId] = new Set();
+                    if (existingDriveIds[targetId].has(r.id)) return;
+
+                    existingDriveIds[targetId].add(r.id);
+                    if (!gSesiKombels[targetId]) gSesiKombels[targetId] = {};
+                    gSesiKombels[targetId][`drive_${r.id}`] = {
+                        topik: r.judul || 'Rekaman Sesi GMeet',
+                        tanggal: r.tanggal || '',
+                        jam_mulai: r.jam || '',
+                        jam_selesai: '',
+                        durasi: r.ukuran ? `💾 ${r.ukuran}` : '',
+                        link_rekaman: r.link || `https://drive.google.com/file/d/${r.id}/view`,
+                        status: 'selesai',
+                        deskripsi: mCode ? `Rekaman Breakout Room [${mCode[1]}]` : 'Rekaman otomatis dari Google Drive',
+                        updated_by: 'Arsip Drive'
+                    };
+                });
+            } catch (e) {
+                console.warn('Gagal menggabungkan arsip_rekaman_baseline.json:', e);
+            }
+        }
+
         async function initPage() {
             try {
+                if (firebase.auth && !firebase.auth().currentUser) {
+                    try {
+                        await firebase.auth().signInAnonymously();
+                    } catch (eAuth) {}
+                }
+
                 // 1. Ambil data kombel dari Firebase (SDK & fallback REST)
                 try {
                     const snap = await db.ref('master_kombel').once('value');
@@ -371,6 +502,7 @@
                 }
 
                 build54KelasList();
+                await mergeDriveBaselineIntoSesi();
                 populateFilterWilayah();
                 renderCards();
 
@@ -529,9 +661,8 @@
                 const isGabungan = k.tipe === 'gabungan';
                 const hasMeet = k.link_gmeet && k.link_gmeet.includes('meet.google.com');
 
-                // Ambil daftar sesi dari Firebase jika ada
-                const sesiObj = gSesiKombels[k.primary_id] || (k.secondary_id ? gSesiKombels[k.secondary_id] : null) || {};
-                const sesiList = Object.values(sesiObj);
+                // Ambil daftar sesi gabungan (Firebase + Arsip Drive)
+                const sesiList = getMergedSesiList(k);
                 const rekamanList = sesiList.filter(s => s && !!s.link_rekaman);
                 const countSesi = sesiList.length;
                 const countRekaman = rekamanList.length;
@@ -620,10 +751,14 @@
                 btnBuka.classList.add('opacity-50', 'pointer-events-none');
             }
 
-            // Sesi & Rekaman Data
-            const sesiObj = gSesiKombels[k.primary_id] || (k.secondary_id ? gSesiKombels[k.secondary_id] : null) || {};
-            const sesiList = Object.keys(sesiObj).map(sKey => ({ key: sKey, ...sesiObj[sKey] }));
-            sesiList.sort((a, b) => (a.nomor_sesi || 0) - (b.nomor_sesi || 0));
+            // Sesi & Rekaman Data (gabungan primary + secondary + Arsip Drive)
+            const sesiList = getMergedSesiList(k);
+            sesiList.sort((a, b) => {
+                const da = (a.tanggal || '') + ' ' + (a.jam_mulai || '');
+                const dbStr = (b.tanggal || '') + ' ' + (b.jam_mulai || '');
+                if (da.trim() && dbStr.trim() && da !== dbStr) return dbStr.localeCompare(da);
+                return (a.nomor_sesi || 0) - (b.nomor_sesi || 0);
+            });
             document.getElementById('drawerBadgeTotalSesi').textContent = `${sesiList.length} Sesi`;
             renderDrawerSesiItems(sesiList);
 
