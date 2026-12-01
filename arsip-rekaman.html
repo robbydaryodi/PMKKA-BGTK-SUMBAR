@@ -100,10 +100,21 @@
         <!-- Filter & Search Toolbar -->
         <div class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <!-- Search Input -->
-            <div class="sm:col-span-6 relative">
-                <input type="text" id="inputSearch" oninput="terapkanFilter()" placeholder="Cari judul rekaman, nama sekolah, fasilitator..." 
+            <div class="sm:col-span-4 relative">
+                <input type="text" id="inputSearch" oninput="terapkanFilter()" placeholder="Cari judul, kombel, kode room..." 
                        class="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 shadow-2xs transition-all">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="sm:col-span-3">
+                <select id="selectKategori" onchange="terapkanFilter()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500/20 shadow-2xs">
+                    <option value="">Semua Kategori</option>
+                    <option value="PM-KKA Reguler">PM-KKA Reguler</option>
+                    <option value="Sekolah Model">Sekolah Model</option>
+                    <option value="HGN / Klinik">HGN / Klinik</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
             </div>
 
             <!-- Date Filter -->
@@ -116,12 +127,12 @@
             </div>
 
             <!-- Sort Select -->
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-2">
                 <select id="selectSort" onchange="terapkanFilter()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500/20 shadow-2xs">
-                    <option value="terbaru">Urutan: Terbaru</option>
-                    <option value="terlama">Urutan: Terlama</option>
-                    <option value="durasi_desc">Durasi: Terpanjang</option>
-                    <option value="nama_asc">Judul: A - Z</option>
+                    <option value="terbaru">Terbaru</option>
+                    <option value="terlama">Terlama</option>
+                    <option value="durasi_desc">Durasi</option>
+                    <option value="nama_asc">A - Z</option>
                 </select>
             </div>
         </div>
@@ -140,6 +151,19 @@
         <!-- Container List (Linear Style) -->
         <div id="containerListArsip" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs divide-y divide-slate-100 overflow-hidden hidden">
             <!-- Items injected by JS -->
+        </div>
+
+        <!-- Pagination / Load More -->
+        <div id="paginationBar" class="hidden mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/90 border border-slate-200 rounded-2xl px-4 py-3 shadow-2xs">
+            <div id="paginationInfo" class="text-xs font-semibold text-slate-600">Menampilkan 0 dari 0 rekaman</div>
+            <div class="flex items-center gap-2">
+                <button onclick="muatLebihBanyak()" id="btnLoadMore" class="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors shadow-2xs">
+                    Tampilkan 50 Lagi
+                </button>
+                <button onclick="tampilkanSemua()" id="btnShowAll" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                    Tampilkan Semua
+                </button>
+            </div>
         </div>
 
         <!-- Empty State -->
@@ -203,46 +227,111 @@
             appId: "1:1014570073770:web:770e7e6cef2a52a3825ad3"
         };
         firebase.initializeApp(firebaseConfig);
-        if (firebase.auth && !firebase.auth().currentUser) {
-            firebase.auth().signInAnonymously().catch(err => console.warn("Firebase Auth:", err));
-        }
         const db = firebase.database();
         const FIREBASE_DB_URL = "https://sekolah-model-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
 
         let gSemuaArsip = [];
+        let gFilteredArsip = [];
+        let gLimitTampil = 50;
+
+        function extractDriveId(url) {
+            if (!url) return '';
+            const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+            return m ? m[1] : String(url).trim();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function upsertItem(itemMap, rawItem) {
+            const key = rawItem.id && !String(rawItem.id).startsWith('sesi_')
+                ? String(rawItem.id)
+                : extractDriveId(rawItem.link || rawItem.id);
+            if (!key) return;
+            const existing = itemMap.get(key);
+            if (existing) {
+                if (!existing.durasi && rawItem.durasi) existing.durasi = rawItem.durasi;
+                if (!existing.ukuran && rawItem.ukuran) existing.ukuran = rawItem.ukuran;
+                if (!existing.kategori && rawItem.kategori) existing.kategori = rawItem.kategori;
+                return;
+            }
+            itemMap.set(key, rawItem);
+        }
 
         async function muatDataArsip() {
             document.getElementById('loadingState').classList.remove('hidden');
             document.getElementById('containerListArsip').classList.add('hidden');
             document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('paginationBar')?.classList.add('hidden');
 
             const itemMap = new Map();
 
-            // 1. Ambil dari arsip_rekaman_drive jika ada
+            // Pastikan auth anonymous selesai terlebih dahulu untuk akses Firebase RTDB
+            if (firebase.auth && !firebase.auth().currentUser) {
+                try {
+                    await firebase.auth().signInAnonymously();
+                } catch (err) {
+                    console.warn("Firebase Auth:", err);
+                }
+            }
+
+            // 1. Muat indeks baseline lengkap Google Drive (924 rekaman terverifikasi)
             try {
-                const resArsip = await fetch(`${FIREBASE_DB_URL}/arsip_rekaman_drive.json`);
-                if (resArsip.ok) {
-                    const dataArsip = await resArsip.json();
-                    if (dataArsip) {
-                        Object.entries(dataArsip).forEach(([fId, item]) => {
-                            if (!item) return;
-                            itemMap.set(item.link || fId, {
-                                id: fId,
-                                judul: item.judul || item.nama_file || 'Rekaman GMeet',
+                const resBase = await fetch('./arsip_rekaman_baseline.json');
+                if (resBase.ok) {
+                    const baseList = await resBase.json();
+                    if (Array.isArray(baseList)) {
+                        baseList.forEach(item => {
+                            if (!item || !item.id) return;
+                            upsertItem(itemMap, {
+                                id: item.id,
+                                judul: item.judul || 'Rekaman GMeet',
                                 tanggal: item.tanggal || '',
                                 jam: item.jam || '',
                                 durasi: item.durasi || '',
-                                link: item.link || `https://drive.google.com/file/d/${fId}/view`,
-                                sumber: 'Google Drive'
+                                ukuran: item.ukuran || '',
+                                kategori: item.kategori || 'Lainnya',
+                                link: item.link || `https://drive.google.com/file/d/${item.id}/view`,
+                                sumber: item.sumber || 'Google Drive'
                             });
                         });
                     }
                 }
-            } catch(e) {
-                console.warn("Fetch arsip_rekaman_drive:", e);
+            } catch (e) {
+                console.warn("Fetch arsip_rekaman_baseline.json:", e);
             }
 
-            // 2. Ambil juga dari seluruh sesi master_kombel yang memiliki rekaman
+            // 2. Ambil dari node Firebase arsip_rekaman_drive via SDK terautentikasi
+            try {
+                const snap = await db.ref('arsip_rekaman_drive').once('value');
+                const dataArsip = snap.val();
+                if (dataArsip) {
+                    Object.entries(dataArsip).forEach(([fId, item]) => {
+                        if (!item) return;
+                        upsertItem(itemMap, {
+                            id: extractDriveId(item.link) || fId,
+                            judul: item.judul || item.nama_file || 'Rekaman GMeet',
+                            tanggal: item.tanggal || '',
+                            jam: item.jam || '',
+                            durasi: item.durasi || '',
+                            ukuran: item.ukuran || '',
+                            kategori: item.kategori || 'PM-KKA Reguler',
+                            link: item.link || `https://drive.google.com/file/d/${fId}/view`,
+                            sumber: item.sumber || 'Google Drive'
+                        });
+                    });
+                }
+            } catch (e) {
+                console.warn("Read arsip_rekaman_drive:", e);
+            }
+
+            // 3. Ambil & gabungkan durasi serta sesi dari master_kombel
             try {
                 const resKombel = await fetch(`${FIREBASE_DB_URL}/master_kombel.json`);
                 if (resKombel.ok) {
@@ -252,26 +341,25 @@
                             if (!k || !k.jadwal_sesi) return;
                             Object.entries(k.jadwal_sesi).forEach(([sKey, s]) => {
                                 if (s && s.link_rekaman) {
-                                    const key = s.link_rekaman;
-                                    if (!itemMap.has(key)) {
-                                        const cleanDesc = (s.deskripsi || '').replace(/^Rekaman (sesi|otomatis):\s*/i, '');
-                                        const judulTampil = cleanDesc || `${k.nama_kombel || 'Kombel'} - ${s.topik || 'Sesi Pertemuan'}`;
-                                        itemMap.set(key, {
-                                            id: sKey,
-                                            judul: judulTampil,
-                                            tanggal: s.tanggal || '',
-                                            jam: s.jam_mulai || '',
-                                            durasi: s.durasi || '',
-                                            link: s.link_rekaman,
-                                            sumber: k.nama_kombel || 'Kombel'
-                                        });
-                                    }
+                                    const cleanDesc = (s.deskripsi || '').replace(/^Rekaman (sesi|otomatis):\s*/i, '');
+                                    const judulTampil = cleanDesc || `${k.nama_kombel || 'Kombel'} - ${s.topik || 'Sesi Pertemuan'}`;
+                                    upsertItem(itemMap, {
+                                        id: extractDriveId(s.link_rekaman) || sKey,
+                                        judul: judulTampil,
+                                        tanggal: s.tanggal || '',
+                                        jam: s.jam_mulai || '',
+                                        durasi: s.durasi || '',
+                                        ukuran: '',
+                                        kategori: 'PM-KKA Reguler',
+                                        link: s.link_rekaman,
+                                        sumber: k.nama_kombel || 'Kombel'
+                                    });
                                 }
                             });
                         });
                     }
                 }
-            } catch(e) {
+            } catch (e) {
                 console.warn("Fetch master_kombel sesi:", e);
             }
 
@@ -280,32 +368,34 @@
             document.getElementById('badgeTotalRekaman').textContent = `${gSemuaArsip.length} Rekaman`;
 
             document.getElementById('loadingState').classList.add('hidden');
-            terapkanFilter();
+            terapkanFilter(true);
         }
 
-        function terapkanFilter() {
+        function terapkanFilter(resetLimit = true) {
+            if (resetLimit) gLimitTampil = 50;
+
             const q = (document.getElementById('inputSearch')?.value || '').toLowerCase().trim();
+            const filterKat = document.getElementById('selectKategori')?.value || '';
             const filterTgl = document.getElementById('inputFilterTanggal')?.value || '';
             const sortMode = document.getElementById('selectSort')?.value || 'terbaru';
 
             let filtered = gSemuaArsip.filter(item => {
-                // Filter tanggal
+                if (filterKat && item.kategori !== filterKat) {
+                    return false;
+                }
                 if (filterTgl && item.tanggal !== filterTgl) {
                     return false;
                 }
-
-                // Filter search query
                 if (q) {
                     const matchJudul = (item.judul || '').toLowerCase().includes(q);
                     const matchTgl = (item.tanggal || '').includes(q);
                     const matchSumber = (item.sumber || '').toLowerCase().includes(q);
-                    if (!matchJudul && !matchTgl && !matchSumber) return false;
+                    const matchKat = (item.kategori || '').toLowerCase().includes(q);
+                    if (!matchJudul && !matchTgl && !matchSumber && !matchKat) return false;
                 }
-
                 return true;
             });
 
-            // Sorting
             filtered.sort((a, b) => {
                 if (sortMode === 'terbaru') {
                     const dateA = (a.tanggal || '') + ' ' + (a.jam || '');
@@ -323,16 +413,43 @@
                 return 0;
             });
 
-            renderList(filtered);
+            gFilteredArsip = filtered;
+            renderList();
         }
 
-        function renderList(list) {
+        function muatLebihBanyak() {
+            gLimitTampil += 50;
+            renderList();
+        }
+
+        function tampilkanSemua() {
+            gLimitTampil = gFilteredArsip.length;
+            renderList();
+        }
+
+        function bukaPlayerByIndex(idx) {
+            const item = gFilteredArsip[idx];
+            if (!item) return;
+            putarVideoModal(item.judul, item.link, item.tanggal || 'Tanggal tidak terdata', item.durasi || '');
+        }
+
+        function salinLinkByIndex(idx) {
+            const item = gFilteredArsip[idx];
+            if (item && item.link) salinLink(item.link);
+        }
+
+        function renderList() {
             const container = document.getElementById('containerListArsip');
             const empty = document.getElementById('emptyState');
+            const pagBar = document.getElementById('paginationBar');
+            const pagInfo = document.getElementById('paginationInfo');
+            const btnMore = document.getElementById('btnLoadMore');
+            const btnAll = document.getElementById('btnShowAll');
 
-            if (list.length === 0) {
+            if (gFilteredArsip.length === 0) {
                 container.innerHTML = '';
                 container.classList.add('hidden');
+                pagBar?.classList.add('hidden');
                 empty.classList.remove('hidden');
                 return;
             }
@@ -340,11 +457,14 @@
             empty.classList.add('hidden');
             container.classList.remove('hidden');
 
-            container.innerHTML = list.map((item, idx) => {
-                const tgl = item.tanggal || 'Tanggal tidak terdata';
-                const jam = item.jam ? `${item.jam} WIB` : '';
+            const sliced = gFilteredArsip.slice(0, gLimitTampil);
+
+            container.innerHTML = sliced.map((item, idx) => {
+                const tgl = escapeHtml(item.tanggal || 'Tanggal tidak terdata');
+                const jam = item.jam ? `${escapeHtml(item.jam)} WIB` : '';
                 const hasDurasi = !!item.durasi;
-                const safeJudul = (item.judul || 'Rekaman Video GMeet').replace(/'/g, "\\'");
+                const hasUkuran = !!item.ukuran;
+                const kat = escapeHtml(item.kategori || 'Lainnya');
 
                 return `
                 <div class="px-4 py-3.5 sm:px-6 sm:py-4 hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group border-b border-slate-100 last:border-b-0 fade-in">
@@ -355,19 +475,24 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <h3 class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors leading-snug">
-                                ${item.judul}
+                                ${escapeHtml(item.judul)}
                             </h3>
-                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 font-medium">
+                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 font-medium">
+                                <span class="inline-flex items-center font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.2 rounded-md text-[10px]">${kat}</span>
                                 <span>📅 ${tgl} ${jam ? `• ⏰ ${jam}` : ''}</span>
                                 ${hasDurasi ? `
                                     <span class="text-slate-300">•</span>
                                     <span class="inline-flex items-center gap-1 font-bold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.2 rounded-md text-[10px]">
-                                        ⏱️ ${item.durasi}
+                                        ⏱️ ${escapeHtml(item.durasi)}
                                     </span>
+                                ` : ''}
+                                ${hasUkuran ? `
+                                    <span class="text-slate-300">•</span>
+                                    <span class="text-slate-500 font-semibold text-[10px]">💾 ${escapeHtml(item.ukuran)}</span>
                                 ` : ''}
                                 ${item.sumber ? `
                                     <span class="text-slate-300">•</span>
-                                    <span class="text-slate-400 text-[10px]">Asal: ${item.sumber}</span>
+                                    <span class="text-slate-400 text-[10px]">Asal: ${escapeHtml(item.sumber)}</span>
                                 ` : ''}
                             </div>
                         </div>
@@ -375,16 +500,16 @@
 
                     <!-- Right: Minimalist Actions -->
                     <div class="flex items-center gap-1.5 shrink-0 pt-1 sm:pt-0">
-                        <button onclick="putarVideoModal('${safeJudul}', '${item.link}', '${tgl}', '${item.durasi || ''}')" 
+                        <button onclick="bukaPlayerByIndex(${idx})" 
                                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-2xs">
                             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                             <span>Putar Video</span>
                         </button>
-                        <button onclick="salinLink('${item.link}')" title="Salin Tautan Video" 
+                        <button onclick="salinLinkByIndex(${idx})" title="Salin Tautan Video" 
                                 class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl border border-slate-200 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                         </button>
-                        <a href="${item.link}" target="_blank" title="Buka di Google Drive" 
+                        <a href="${escapeHtml(item.link)}" target="_blank" title="Buka di Google Drive" 
                            class="p-1.5 text-slate-500 hover:text-purple-700 hover:bg-purple-50 rounded-xl border border-slate-200 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         </a>
@@ -392,6 +517,14 @@
                 </div>
                 `;
             }).join('');
+
+            if (pagBar && pagInfo) {
+                pagBar.classList.remove('hidden');
+                pagInfo.textContent = `Menampilkan ${sliced.length} dari ${gFilteredArsip.length} rekaman`;
+                const hasMore = sliced.length < gFilteredArsip.length;
+                btnMore?.classList.toggle('hidden', !hasMore);
+                btnAll?.classList.toggle('hidden', !hasMore);
+            }
         }
 
         function resetFilterTanggal() {
@@ -401,6 +534,7 @@
 
         function resetSemuaFilter() {
             document.getElementById('inputSearch').value = '';
+            if (document.getElementById('selectKategori')) document.getElementById('selectKategori').value = '';
             document.getElementById('inputFilterTanggal').value = '';
             document.getElementById('selectSort').value = 'terbaru';
             terapkanFilter();
