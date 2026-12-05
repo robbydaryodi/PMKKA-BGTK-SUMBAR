@@ -36,6 +36,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <!-- SheetJS for Excel (.xlsx) Rapor Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
 
@@ -366,10 +368,10 @@
                     <p class="text-xs text-indigo-200 mt-1">Data evaluasi awal Pembelajaran Mendalam (PM) &amp; Koding-Kecerdasan Artifisial (KKA) untuk sekolah yang Anda dampingi.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="javascript:void(0)" onclick="downloadAllRaporBaselineFasil()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-500/30 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md flex-shrink-0 cursor-pointer no-underline">
+                    <button type="button" onclick="downloadAllRaporBaselineFasil()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-500/30 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md flex-shrink-0 cursor-pointer">
                         <svg class="w-4 h-4 text-indigo-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 01-2-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         <span>📥 Download Rapor Keseluruhan</span>
-                    </a>
+                    </button>
                     <button onclick="openModalKamusRubrik()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 flex-shrink-0 cursor-pointer">
                         <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                         <span>📖 Kamus Rubrik Baseline</span>
@@ -416,17 +418,17 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-sm sm:text-base text-white" id="modalRaporPreviewTitle">Rapor Evaluasi Baseline</h3>
-                        <p class="text-[11px] text-slate-400" id="modalRaporPreviewSub">Pratinjau &amp; Cetak PDF Resmi</p>
+                        <p class="text-[11px] text-slate-400" id="modalRaporPreviewSub">File Excel (.xlsx) terunduh otomatis • Pratinjau &amp; Cetak PDF</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                    <button onclick="downloadRaporExcelFromModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>📊 Unduh Excel (.xlsx)</span>
+                    </button>
                     <button onclick="printRaporFromModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         <span>🖨️ Cetak / Simpan PDF</span>
-                    </button>
-                    <button onclick="downloadRaporHTMLFromModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        <span>📥 Unduh File</span>
                     </button>
                     <button onclick="closeModalRaporPreview()" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1104,6 +1106,8 @@
         let allSesiKombel = {};
         let myAssignedKombelList = [];
         let currentModalKombelKelas = null;
+        let gRubrikRawData = null;
+        let gRubrikCatalogMap = { pm: {}, kka: {} };
 
         const KELAS_GABUNGAN_MAP = {
             '177738': { partner_id: '161025', nama_kelas: 'MKKS SMP SWASTA KOTA PADANG + Tumbuh Bersama', link_gmeet: 'https://meet.google.com/yzt-wbpp-nhy', wilayah: 'Kota Padang' },
@@ -1699,7 +1703,10 @@
             }
 
             allSchools = (snapSekolah && snapSekolah.val()) ? snapSekolah.val() : {};
-            myAssignedSchools = (snapAssign && snapAssign.val()) ? snapAssign.val() : [];
+            const rawAssigned = (snapAssign && snapAssign.val()) ? snapAssign.val() : [];
+            myAssignedSchools = (Array.isArray(rawAssigned) ? rawAssigned : Object.values(rawAssigned))
+                .filter(Boolean)
+                .map(v => String(v).trim());
             allJadwalData = (snapJadwal && snapJadwal.val()) ? snapJadwal.val() : {};
             globalSettingJadwal = (snapSetting && snapSetting.val()) ? snapSetting.val() : {};
             allMasterKombel = (snapKombel && snapKombel.val()) ? snapKombel.val() : {};
@@ -1719,8 +1726,11 @@
 
             document.getElementById('dashSubGreeting').innerText = `${myAssignedSchools.length} Sekolah Binaan • ${myAssignedKombelList.length} Kombel Dampingan`;
 
-            // Load baseline status data
-            await loadStatusBaselineData();
+            // Load baseline status data & rubrik catalog
+            await Promise.all([
+                loadStatusBaselineData(),
+                typeof loadRubrikCatalogData === 'function' ? loadRubrikCatalogData() : Promise.resolve()
+            ]);
 
             // Setup Program Switcher (Mencolok di Navbar & Dashboard)
             setupProgramSwitcher();
@@ -1950,10 +1960,10 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-3.5 py-1.5 rounded-full text-xs font-black ${badgePM}">PM: ${s.pm?.kategori || '-'} (${s.pm?.skor || '-'})</span>
                                 <span class="px-3.5 py-1.5 rounded-full text-xs font-black ${badgeKKA}">KKA: ${s.kka?.kategori || '-'} (${s.kka?.skor || '-'})</span>
-                                <a href="javascript:void(0)" onclick="downloadPDFRaporBaseline('${s.npsn}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-xs cursor-pointer ml-1 no-underline">
+                                <button type="button" onclick="downloadPDFRaporBaseline('${s.npsn}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-xs cursor-pointer ml-1">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 01-2-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     <span>Download Rapor</span>
-                                </a>
+                                </button>
                             </div>
                         </div>
 
@@ -2008,30 +2018,350 @@
             container.innerHTML = html;
         }
 
-        // ================= RAPOR BASELINE PRINT / DOWNLOAD LOGIC =================
+        // ================= RAPOR BASELINE PRINT & EXCEL (.XLSX) DOWNLOAD LOGIC =================
         let gCurrentRaporFullHTML = '';
         let gCurrentRaporFilename = 'Rapor_Baseline';
+        let gCurrentRaporExcelPayload = null; // { mode: 'single', school, fasilName } | { mode: 'all', schools, fasilName }
+
+        const SUBDOMAIN_LABELS_MAP = {
+            '1_1': { domain: 'Murid', sub_domain: 'Budaya Belajar', nama: 'Rekap Sub-Domain 1.1: Budaya Belajar' },
+            '2_1': { domain: 'Guru', sub_domain: 'Mengajar secara Efektif', nama: 'Rekap Sub-Domain 2.1: Mengajar secara Efektif' },
+            '2_2': { domain: 'Guru', sub_domain: 'Asesmen Otentik & Berkeadilan', nama: 'Rekap Sub-Domain 2.2: Asesmen Otentik & Berkeadilan' },
+            '2_3': { domain: 'Guru', sub_domain: 'Pengembangan Diri', nama: 'Rekap Sub-Domain 2.3: Pengembangan Diri' },
+            '3_1': { domain: 'Kepala Satpen', sub_domain: 'Kepemimpinan Pembelajaran Mendalam', nama: 'Rekap Sub-Domain 3.1: Kepemimpinan Pembelajaran' },
+            '3_2': { domain: 'Kepala Satpen', sub_domain: 'Pengelolaan Sumber Daya', nama: 'Rekap Sub-Domain 3.2: Pengelolaan Sumber Daya' },
+            '3_3': { domain: 'Kepala Satpen', sub_domain: 'Kemitraan dan Ekosistem', nama: 'Rekap Sub-Domain 3.3: Kemitraan dan Ekosistem' },
+            '3_4': { domain: 'Kepala Satpen', sub_domain: 'Pemanfaatan Teknologi Digital', nama: 'Rekap Sub-Domain 3.4: Pemanfaatan Teknologi Digital' }
+        };
+
+        function sanitizeExcelFileName(name) {
+            return String(name || 'Rapor_Baseline')
+                .replace(/[\\/:*?"<>|,.]+/g, '_')
+                .replace(/\s+/g, '_')
+                .replace(/_+/g, '_')
+                .replace(/^_|_$/g, '');
+        }
+
+        function sanitizeExcelSheetName(rawName, usedSet) {
+            let clean = String(rawName || 'Sheet')
+                .replace(/[:\\/?*\[\]]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!clean) clean = 'Sheet';
+            let candidate = clean.slice(0, 31);
+            let counter = 2;
+            while (usedSet.has(candidate.toLowerCase())) {
+                const suffix = ` (${counter++})`;
+                candidate = clean.slice(0, 31 - suffix.length) + suffix;
+            }
+            usedSet.add(candidate.toLowerCase());
+            return candidate;
+        }
+
+        function sortIndicatorKeys(keys) {
+            return [...keys].sort((a, b) => {
+                const pa = a.split('_').map(Number);
+                const pb = b.split('_').map(Number);
+                const len = Math.max(pa.length, pb.length);
+                for (let i = 0; i < len; i++) {
+                    const va = pa[i] ?? -1;
+                    const vb = pb[i] ?? -1;
+                    if (va !== vb) return va - vb;
+                }
+                return 0;
+            });
+        }
+
+        function getIndicatorMetaInfo(type, key) {
+            const catalog = (type === 'pm' ? gRubrikCatalogMap?.pm : gRubrikCatalogMap?.kka) || {};
+            if (catalog[key]) {
+                return {
+                    kode: key.replace(/_/g, '.'),
+                    tipe_baris: 'Sub-Indikator',
+                    domain: catalog[key].domain || '-',
+                    sub_domain: catalog[key].sub_domain || '-',
+                    nama: catalog[key].nama || ('Sub-Indikator ' + key.replace(/_/g, '.'))
+                };
+            }
+            if (SUBDOMAIN_LABELS_MAP[key]) {
+                return {
+                    kode: key.replace(/_/g, '.'),
+                    tipe_baris: 'Agregat Sub-Domain',
+                    domain: SUBDOMAIN_LABELS_MAP[key].domain,
+                    sub_domain: SUBDOMAIN_LABELS_MAP[key].sub_domain,
+                    nama: SUBDOMAIN_LABELS_MAP[key].nama
+                };
+            }
+            return {
+                kode: key.replace(/_/g, '.'),
+                tipe_baris: key.split('_').length === 2 ? 'Agregat Sub-Domain' : 'Sub-Indikator',
+                domain: '-',
+                sub_domain: '-',
+                nama: 'Indikator ' + key.replace(/_/g, '.')
+            };
+        }
+
+        function buildSingleSchoolSheets(wb, s, fasilName, usedSheets, prefixTitle) {
+            const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const pmSubs = s.pm?.sub_indikator || {};
+            const kkaSubs = s.kka?.sub_indikator || {};
+            const pmKeys = sortIndicatorKeys(Object.keys(pmSubs));
+            const kkaKeys = sortIndicatorKeys(Object.keys(kkaSubs));
+
+            if (!prefixTitle) {
+                // Mode 1 Sekolah: 3 Sheet Terstruktur (Ringkasan & Profil, Rincian Baseline PM, Rincian Baseline KKA)
+                const summaryAOA = [
+                    ['KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'],
+                    ['BALAI GURU DAN TENAGA KEPENDIDIKAN PROVINSI SUMATERA BARAT'],
+                    ['RAPOR EVALUASI BASELINE PROGRAM SEKOLAH MODEL PM-KKA TAHUN 2026'],
+                    [],
+                    ['A. IDENTITAS SATUAN PENDIDIKAN'],
+                    ['Nama Sekolah', s.nama_sekolah || '-', 'Kabupaten / Kota', s.kab_kota || '-'],
+                    ['NPSN', s.npsn || '-', 'Provinsi', s.provinsi || 'Sumatera Barat'],
+                    ['Jenjang', s.jenjang || '-', 'Status Sekolah', s.status_sekolah || '-'],
+                    ['Status Pelaksana KKA', s.status_pelaksana_kka || '-', 'Status Pemilihan', s.status_pemilihan || '-'],
+                    ['Jumlah Guru', s.jumlah_guru || '-', 'Wilayah UPT', s.wilayah_upt || 'BGTK Sumatera Barat'],
+                    ['Fasilitator Pendamping', fasilName || '-', 'Tanggal Unduh', todayDate],
+                    [],
+                    ['B. RINGKASAN SKOR & KATEGORI BASELINE'],
+                    ['Dimensi Evaluasi', 'Skor Baseline', 'Kategori Sekolah', 'Capaian Murid', 'Capaian Guru', 'Capaian Kepala Sekolah'],
+                    [
+                        'Pembelajaran Mendalam (PM)',
+                        s.pm?.skor ?? '-',
+                        s.pm?.kategori || '-',
+                        s.pm?.murid || '-',
+                        s.pm?.guru || '-',
+                        s.pm?.kepsek || '-'
+                    ],
+                    [
+                        'Koding & Kecerdasan Artifisial (KKA)',
+                        s.kka?.skor ?? '-',
+                        s.kka?.kategori || '-',
+                        '-',
+                        s.kka?.guru || '-',
+                        s.kka?.kepsek || '-'
+                    ],
+                    [],
+                    ['C. REKAPITULASI CAPAIAN PER SUB-DOMAIN'],
+                    ['Dimensi', 'Kode Sub-Domain', 'Domain', 'Sub-Domain', 'Capaian Baseline']
+                ];
+
+                pmKeys.filter(k => k.split('_').length === 2).forEach(k => {
+                    const m = getIndicatorMetaInfo('pm', k);
+                    summaryAOA.push(['PM', m.kode, m.domain, m.sub_domain, pmSubs[k] ?? '-']);
+                });
+                kkaKeys.filter(k => k.split('_').length === 2).forEach(k => {
+                    const m = getIndicatorMetaInfo('kka', k);
+                    summaryAOA.push(['KKA', m.kode, m.domain, m.sub_domain, kkaSubs[k] ?? '-']);
+                });
+
+                const wsSummary = XLSX.utils.aoa_to_sheet(summaryAOA);
+                wsSummary['!cols'] = [{ wch: 34 }, { wch: 28 }, { wch: 24 }, { wch: 34 }, { wch: 20 }, { wch: 24 }];
+                XLSX.utils.book_append_sheet(wb, wsSummary, sanitizeExcelSheetName('Ringkasan & Profil', usedSheets));
+
+                const pmAOA = [
+                    [`RINCIAN INDIKATOR BASELINE PEMBELAJARAN MENDALAM (PM) — ${s.nama_sekolah} (NPSN: ${s.npsn})`],
+                    [`Skor PM: ${s.pm?.skor ?? '-'} | Kategori: ${s.pm?.kategori || '-'} | Murid: ${s.pm?.murid || '-'} | Guru: ${s.pm?.guru || '-'} | Kepsek: ${s.pm?.kepsek || '-'}`],
+                    [],
+                    ['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']
+                ];
+                pmKeys.forEach(k => {
+                    const m = getIndicatorMetaInfo('pm', k);
+                    pmAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, pmSubs[k] ?? '-']);
+                });
+                const wsPM = XLSX.utils.aoa_to_sheet(pmAOA);
+                wsPM['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 16 }, { wch: 34 }, { wch: 62 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsPM, sanitizeExcelSheetName('Rincian Baseline PM', usedSheets));
+
+                const kkaAOA = [
+                    [`RINCIAN INDIKATOR BASELINE KODING & KECERDASAN ARTIFISIAL (KKA) — ${s.nama_sekolah} (NPSN: ${s.npsn})`],
+                    [`Skor KKA: ${s.kka?.skor ?? '-'} | Kategori: ${s.kka?.kategori || '-'} | Pelaksana KKA: ${s.status_pelaksana_kka || '-'} | Guru: ${s.kka?.guru || '-'} | Kepsek: ${s.kka?.kepsek || '-'}`],
+                    [],
+                    ['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']
+                ];
+                kkaKeys.forEach(k => {
+                    const m = getIndicatorMetaInfo('kka', k);
+                    kkaAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, kkaSubs[k] ?? '-']);
+                });
+                const wsKKA = XLSX.utils.aoa_to_sheet(kkaAOA);
+                wsKKA['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 16 }, { wch: 34 }, { wch: 62 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsKKA, sanitizeExcelSheetName('Rincian Baseline KKA', usedSheets));
+            } else {
+                // Sheet per sekolah di dalam Workbook Keseluruhan
+                const schoolAOA = [
+                    [`RAPOR BASELINE SEKOLAH MODEL — ${s.nama_sekolah}`],
+                    [`NPSN: ${s.npsn} | Jenjang: ${s.jenjang} | Kab/Kota: ${s.kab_kota} | Status: ${s.status_sekolah || '-'} | Pelaksana KKA: ${s.status_pelaksana_kka || '-'}`],
+                    [`Fasilitator Pendamping: ${fasilName || '-'}`],
+                    [],
+                    ['RINGKASAN SKOR BASELINE'],
+                    ['Dimensi', 'Skor', 'Kategori', 'Domain Murid', 'Domain Guru', 'Domain Kepsek'],
+                    ['Pembelajaran Mendalam (PM)', s.pm?.skor ?? '-', s.pm?.kategori || '-', s.pm?.murid || '-', s.pm?.guru || '-', s.pm?.kepsek || '-'],
+                    ['Koding & KA (KKA)', s.kka?.skor ?? '-', s.kka?.kategori || '-', '-', s.kka?.guru || '-', s.kka?.kepsek || '-'],
+                    [],
+                    ['1. RINCIAN INDIKATOR PEMBELAJARAN MENDALAM (PM)'],
+                    ['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']
+                ];
+                pmKeys.forEach(k => {
+                    const m = getIndicatorMetaInfo('pm', k);
+                    schoolAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, pmSubs[k] ?? '-']);
+                });
+                schoolAOA.push([]);
+                schoolAOA.push(['2. RINCIAN INDIKATOR KODING & KECERDASAN ARTIFISIAL (KKA)']);
+                schoolAOA.push(['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']);
+                kkaKeys.forEach(k => {
+                    const m = getIndicatorMetaInfo('kka', k);
+                    schoolAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, kkaSubs[k] ?? '-']);
+                });
+
+                const wsSchool = XLSX.utils.aoa_to_sheet(schoolAOA);
+                wsSchool['!cols'] = [{ wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 32 }, { wch: 58 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsSchool, sanitizeExcelSheetName(prefixTitle, usedSheets));
+            }
+        }
+
+        function exportBaselineSingleExcelFasil(s, fasilName) {
+            if (typeof XLSX === 'undefined') {
+                alert('Pustaka Excel (SheetJS) sedang dimuat. Silakan coba klik sekali lagi.');
+                return false;
+            }
+            const wb = XLSX.utils.book_new();
+            const usedSheets = new Set();
+            buildSingleSchoolSheets(wb, s, fasilName, usedSheets, null);
+            const fname = sanitizeExcelFileName(`Rapor_Baseline_${s.nama_sekolah}_${s.npsn}`) + '.xlsx';
+            XLSX.writeFile(wb, fname);
+            return true;
+        }
+
+        function exportBaselineAllExcelFasil(schoolObjects, fasilName) {
+            if (typeof XLSX === 'undefined') {
+                alert('Pustaka Excel (SheetJS) sedang dimuat. Silakan coba klik sekali lagi.');
+                return false;
+            }
+            if (!schoolObjects || schoolObjects.length === 0) {
+                alert('Data status baseline sekolah tidak ditemukan.');
+                return false;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const usedSheets = new Set();
+            const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            // Sheet 1: Rekapitulasi Seluruh Sekolah Binaan
+            const rekapAOA = [
+                ['KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'],
+                ['BALAI GURU DAN TENAGA KEPENDIDIKAN PROVINSI SUMATERA BARAT'],
+                ['REKAPITULASI RAPOR EVALUASI BASELINE SEKOLAH MODEL TAHUN 2026'],
+                [`Fasilitator / Penyusun: ${fasilName || '-'} | Total Sekolah: ${schoolObjects.length} | Tanggal: ${todayDate}`],
+                [],
+                [
+                    'No', 'NPSN', 'Nama Sekolah', 'Jenjang', 'Kabupaten / Kota', 'Status Sekolah',
+                    'Pelaksana KKA', 'Jumlah Guru', 'Status Pemilihan', 'Fasilitator Pendamping',
+                    'Skor PM', 'Kategori PM', 'PM - Murid', 'PM - Guru', 'PM - Kepsek',
+                    'Skor KKA', 'Kategori KKA', 'KKA - Guru', 'KKA - Kepsek'
+                ]
+            ];
+
+            const allPmKeysSet = new Set();
+            const allKkaKeysSet = new Set();
+
+            schoolObjects.forEach((s, idx) => {
+                Object.keys(s.pm?.sub_indikator || {}).forEach(k => allPmKeysSet.add(k));
+                Object.keys(s.kka?.sub_indikator || {}).forEach(k => allKkaKeysSet.add(k));
+                rekapAOA.push([
+                    idx + 1,
+                    s.npsn || '-',
+                    s.nama_sekolah || '-',
+                    s.jenjang || '-',
+                    s.kab_kota || '-',
+                    s.status_sekolah || '-',
+                    s.status_pelaksana_kka || '-',
+                    s.jumlah_guru || '-',
+                    s.status_pemilihan || '-',
+                    s.fasilName || fasilName || '-',
+                    s.pm?.skor ?? '-',
+                    s.pm?.kategori || '-',
+                    s.pm?.murid || '-',
+                    s.pm?.guru || '-',
+                    s.pm?.kepsek || '-',
+                    s.kka?.skor ?? '-',
+                    s.kka?.kategori || '-',
+                    s.kka?.guru || '-',
+                    s.kka?.kepsek || '-'
+                ]);
+            });
+
+            const wsRekap = XLSX.utils.aoa_to_sheet(rekapAOA);
+            wsRekap['!cols'] = [
+                { wch: 5 }, { wch: 12 }, { wch: 34 }, { wch: 10 }, { wch: 22 }, { wch: 14 },
+                { wch: 15 }, { wch: 12 }, { wch: 16 }, { wch: 28 },
+                { wch: 10 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+                { wch: 10 }, { wch: 16 }, { wch: 15 }, { wch: 15 }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsRekap, sanitizeExcelSheetName('Rekapitulasi Sekolah', usedSheets));
+
+            // Sheet 2: Matriks Indikator PM
+            const sortedPmKeys = sortIndicatorKeys([...allPmKeysSet]);
+            const pmHeaderKode = ['No', 'NPSN', 'Nama Sekolah', 'Jenjang', 'Kab/Kota', 'Skor PM', 'Kategori PM', ...sortedPmKeys.map(k => k.replace(/_/g, '.'))];
+            const pmHeaderNama = ['', '', 'Nama Indikator ->', '', '', '', '', ...sortedPmKeys.map(k => getIndicatorMetaInfo('pm', k).nama)];
+            const pmMatrixAOA = [pmHeaderKode, pmHeaderNama];
+            schoolObjects.forEach((s, idx) => {
+                pmMatrixAOA.push([
+                    idx + 1, s.npsn || '-', s.nama_sekolah || '-', s.jenjang || '-', s.kab_kota || '-',
+                    s.pm?.skor ?? '-', s.pm?.kategori || '-',
+                    ...sortedPmKeys.map(k => s.pm?.sub_indikator?.[k] ?? '-')
+                ]);
+            });
+            const wsMatrixPM = XLSX.utils.aoa_to_sheet(pmMatrixAOA);
+            wsMatrixPM['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 32 }, { wch: 10 }, { wch: 20 }, { wch: 10 }, { wch: 16 }, ...sortedPmKeys.map(() => ({ wch: 16 }))];
+            XLSX.utils.book_append_sheet(wb, wsMatrixPM, sanitizeExcelSheetName('Matriks Indikator PM', usedSheets));
+
+            // Sheet 3: Matriks Indikator KKA
+            const sortedKkaKeys = sortIndicatorKeys([...allKkaKeysSet]);
+            const kkaHeaderKode = ['No', 'NPSN', 'Nama Sekolah', 'Jenjang', 'Kab/Kota', 'Pelaksana KKA', 'Skor KKA', 'Kategori KKA', ...sortedKkaKeys.map(k => k.replace(/_/g, '.'))];
+            const kkaHeaderNama = ['', '', 'Nama Indikator ->', '', '', '', '', '', ...sortedKkaKeys.map(k => getIndicatorMetaInfo('kka', k).nama)];
+            const kkaMatrixAOA = [kkaHeaderKode, kkaHeaderNama];
+            schoolObjects.forEach((s, idx) => {
+                kkaMatrixAOA.push([
+                    idx + 1, s.npsn || '-', s.nama_sekolah || '-', s.jenjang || '-', s.kab_kota || '-',
+                    s.status_pelaksana_kka || '-', s.kka?.skor ?? '-', s.kka?.kategori || '-',
+                    ...sortedKkaKeys.map(k => s.kka?.sub_indikator?.[k] ?? '-')
+                ]);
+            });
+            const wsMatrixKKA = XLSX.utils.aoa_to_sheet(kkaMatrixAOA);
+            wsMatrixKKA['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 32 }, { wch: 10 }, { wch: 20 }, { wch: 15 }, { wch: 10 }, { wch: 16 }, ...sortedKkaKeys.map(() => ({ wch: 16 }))];
+            XLSX.utils.book_append_sheet(wb, wsMatrixKKA, sanitizeExcelSheetName('Matriks Indikator KKA', usedSheets));
+
+            // Sheet Individual per Sekolah (maks 25 sekolah model masih sangat ringan di satu workbook)
+            schoolObjects.forEach((s, idx) => {
+                const tabTitle = `${idx + 1}. ${s.nama_sekolah || s.npsn}`;
+                buildSingleSchoolSheets(wb, s, s.fasilName || fasilName, usedSheets, tabTitle);
+            });
+
+            const fname = sanitizeExcelFileName(`Rapor_Keseluruhan_Baseline_${fasilName || 'BGTK_Sumbar'}`) + '.xlsx';
+            XLSX.writeFile(wb, fname);
+            return true;
+        }
 
         function closeModalRaporPreview() {
             document.getElementById('modalRaporPreview').classList.add('hidden');
         }
 
-        function downloadRaporHTMLFromModal() {
-            if (!gCurrentRaporFullHTML) return alert("Belum ada data rapor.");
-            const blob = new Blob([gCurrentRaporFullHTML], { type: 'text/html;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = (gCurrentRaporFilename || 'Rapor_Baseline').replace(/\s+/g, '_') + '.html';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+        function downloadRaporExcelFromModal() {
+            if (!gCurrentRaporExcelPayload) {
+                return alert("Belum ada data rapor yang dipilih.");
+            }
+            if (gCurrentRaporExcelPayload.mode === 'single') {
+                exportBaselineSingleExcelFasil(gCurrentRaporExcelPayload.school, gCurrentRaporExcelPayload.fasilName);
+            } else if (gCurrentRaporExcelPayload.mode === 'all') {
+                exportBaselineAllExcelFasil(gCurrentRaporExcelPayload.schools, gCurrentRaporExcelPayload.fasilName);
+            }
         }
 
         function printRaporFromModal() {
             if (!gCurrentRaporFullHTML) return alert("Belum ada data rapor.");
             const printWin = window.open('', '_blank', 'width=950,height=900');
             if (!printWin) {
-                alert("Pop-up blocker terdeteksi. Silakan gunakan tombol Unduh File untuk menyimpan dokumen.");
+                alert("Pop-up blocker terdeteksi. Izinkan pop-up pada browser untuk mencetak PDF, atau gunakan file Excel (.xlsx) yang telah diunduh.");
                 return;
             }
             printWin.document.open();
@@ -2040,16 +2370,21 @@
         }
 
         async function downloadPDFRaporBaseline(npsn) {
+            const cleanNpsn = String(npsn || '').trim();
             if (!globalStatusSekolahData || Object.keys(globalStatusSekolahData).length === 0) {
                 await loadStatusBaselineData();
             }
-            const s = globalStatusSekolahData[npsn];
-            if (!s) return alert("Data status baseline sekolah tidak ditemukan.");
+            if (typeof loadRubrikCatalogData === 'function' && (!gRubrikRawData)) {
+                await loadRubrikCatalogData();
+            }
+            const s = globalStatusSekolahData[cleanNpsn];
+            if (!s) return alert("Data status baseline sekolah tidak ditemukan untuk NPSN: " + cleanNpsn);
 
-            const fasilName = (currentFasilData && currentFasilData.nama) ? currentFasilData.nama : 'Fasilitator BGTK';
+            const fasilName = (loggedInFasil && loggedInFasil.nama) ? loggedInFasil.nama : 'Fasilitator BGTK Sumbar';
             const schoolHtml = generateSingleRaporHTMLFasil(s, fasilName);
 
-            gCurrentRaporFilename = `Rapor_Baseline_${s.nama_sekolah}`;
+            gCurrentRaporFilename = `Rapor_Baseline_${s.nama_sekolah}_${s.npsn}`;
+            gCurrentRaporExcelPayload = { mode: 'single', school: s, fasilName };
             gCurrentRaporFullHTML = `
             <!DOCTYPE html>
             <html>
@@ -2082,38 +2417,38 @@
             document.getElementById('modalRaporPreviewBody').innerHTML = schoolHtml;
             document.getElementById('modalRaporPreview').classList.remove('hidden');
 
-            try {
-                const printWin = window.open('', '_blank', 'width=950,height=900');
-                if (printWin) {
-                    printWin.document.open();
-                    printWin.document.write(gCurrentRaporFullHTML);
-                    printWin.document.close();
-                }
-            } catch(e) {}
+            // Langsung unduh file Excel (.xlsx) khusus sekolah ini
+            exportBaselineSingleExcelFasil(s, fasilName);
         }
 
         async function downloadAllRaporBaselineFasil() {
             if (!globalStatusSekolahData || Object.keys(globalStatusSekolahData).length === 0) {
                 await loadStatusBaselineData();
             }
+            if (typeof loadRubrikCatalogData === 'function' && (!gRubrikRawData)) {
+                await loadRubrikCatalogData();
+            }
             if (!myAssignedSchools || myAssignedSchools.length === 0) {
                 return alert("Belum ada sekolah binaan yang ditugaskan.");
             }
 
-            let schoolsToExport = myAssignedSchools;
+            let schoolsToExport = myAssignedSchools.map(n => String(n).trim());
             if (currentFilterSchool !== 'ALL') {
-                schoolsToExport = myAssignedSchools.filter(n => n === currentFilterSchool);
+                schoolsToExport = schoolsToExport.filter(n => n === String(currentFilterSchool).trim());
             }
 
-            const fasilName = (currentFasilData && currentFasilData.nama) ? currentFasilData.nama : 'Fasilitator BGTK';
+            const fasilName = (loggedInFasil && loggedInFasil.nama) ? loggedInFasil.nama : 'Fasilitator BGTK Sumbar';
             const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
             let summaryTableRows = '';
             let schoolsContent = '';
+            const validSchoolObjects = [];
 
-            schoolsToExport.forEach((npsn, idx) => {
+            schoolsToExport.forEach((npsn) => {
                 const s = globalStatusSekolahData[npsn];
                 if (!s) return;
+                validSchoolObjects.push(s);
+                const idx = validSchoolObjects.length - 1;
 
                 summaryTableRows += `
                 <tr>
@@ -2132,7 +2467,12 @@
                 </div>`;
             });
 
+            if (validSchoolObjects.length === 0) {
+                return alert("Data status baseline belum tersedia untuk sekolah binaan Anda.");
+            }
+
             gCurrentRaporFilename = `Rapor_Keseluruhan_Baseline_${fasilName}`;
+            gCurrentRaporExcelPayload = { mode: 'all', schools: validSchoolObjects, fasilName };
             gCurrentRaporFullHTML = `
             <!DOCTYPE html>
             <html>
@@ -2143,7 +2483,7 @@
             </head>
             <body>
                 <div class="no-print" style="position:sticky;top:0;background:#1e293b;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9999;box-shadow:0 2px 10px rgba(0,0,0,0.2);">
-                    <div style="font-weight:bold;font-size:13px;">📊 Rapor Keseluruhan Status Baseline (${schoolsToExport.length} Sekolah Binaan)</div>
+                    <div style="font-weight:bold;font-size:13px;">📊 Rapor Keseluruhan Status Baseline (${validSchoolObjects.length} Sekolah Binaan)</div>
                     <div style="display:flex;gap:8px;">
                         <button onclick="window.print()" style="background:#4f46e5;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">🖨️ Cetak / Simpan PDF</button>
                         <button onclick="window.close()" style="background:#475569;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px;">Tutup</button>
@@ -2154,7 +2494,7 @@
                     <!-- COVER & REKAPITULASI -->
                     <div class="header" style="border-bottom:3px double #0f172a;padding-bottom:12px;margin-bottom:20px;">
                         <div class="instansi">Kementerian Pendidikan Dasar dan Menengah</div>
-                        <div class="balai">Balai Guru Penggerak / Balai GTK Provinsi Sumatera Barat</div>
+                        <div class="balai">Balai Guru dan Tenaga Kependidikan Provinsi Sumatera Barat</div>
                         <div class="judul" style="font-size:15px;margin-top:6px;">REKAPITULASI RAPOR EVALUASI BASELINE SEKOLAH BINAAN</div>
                         <div style="font-size:11px;color:#475569;margin-top:4px;font-weight:600;">Program Pendampingan Pengawasan &amp; Konsultatif Komunitas Belajar (PM-KKA) 2026</div>
                     </div>
@@ -2168,7 +2508,7 @@
                         </tr>
                         <tr>
                             <td><strong>Total Sekolah Binaan</strong></td>
-                            <td>: <strong>${schoolsToExport.length} Sekolah</strong></td>
+                            <td>: <strong>${validSchoolObjects.length} Sekolah</strong></td>
                             <td><strong>Wilayah Binaan</strong></td>
                             <td>: Sumatera Barat</td>
                         </tr>
@@ -2213,14 +2553,14 @@
             const modalBodyHTML = `
                 <div class="header" style="border-bottom:3px double #0f172a;padding-bottom:12px;margin-bottom:20px;">
                     <div class="instansi text-center font-bold text-slate-500 uppercase text-xs">Kementerian Pendidikan Dasar dan Menengah</div>
-                    <div class="balai text-center font-black text-slate-900 uppercase text-base">Balai Guru Penggerak / Balai GTK Provinsi Sumatera Barat</div>
+                    <div class="balai text-center font-black text-slate-900 uppercase text-base">Balai Guru dan Tenaga Kependidikan Provinsi Sumatera Barat</div>
                     <div class="judul text-center font-black text-indigo-700 uppercase text-sm mt-1">REKAPITULASI RAPOR EVALUASI BASELINE SEKOLAH BINAAN</div>
                 </div>
 
                 <table class="w-full text-xs border-collapse bg-slate-50 rounded-xl mb-6">
                     <tr>
                         <td class="p-2 border border-slate-200"><strong>Fasilitator Pendamping</strong>: ${fasilName}</td>
-                        <td class="p-2 border border-slate-200"><strong>Total Sekolah Binaan</strong>: ${schoolsToExport.length} Sekolah</td>
+                        <td class="p-2 border border-slate-200"><strong>Total Sekolah Binaan</strong>: ${validSchoolObjects.length} Sekolah</td>
                     </tr>
                 </table>
 
@@ -2232,6 +2572,7 @@
                             <th class="p-2 border border-slate-200 text-left">Nama Sekolah</th>
                             <th class="p-2 border border-slate-200 text-center">NPSN</th>
                             <th class="p-2 border border-slate-200 text-left">Kab/Kota</th>
+                            <th class="p-2 border border-slate-200 text-center">Jenjang</th>
                             <th class="p-2 border border-slate-200 text-center">Status PM</th>
                             <th class="p-2 border border-slate-200 text-center">Status KKA</th>
                         </tr>
@@ -2243,19 +2584,13 @@
                 ${schoolsContent}
             `;
 
-            document.getElementById('modalRaporPreviewTitle').textContent = `Rapor Keseluruhan (${schoolsToExport.length} Sekolah Binaan)`;
+            document.getElementById('modalRaporPreviewTitle').textContent = `Rapor Keseluruhan (${validSchoolObjects.length} Sekolah Binaan)`;
             document.getElementById('modalRaporPreviewSub').textContent = `Fasilitator: ${fasilName} | Tanggal: ${todayDate}`;
             document.getElementById('modalRaporPreviewBody').innerHTML = modalBodyHTML;
             document.getElementById('modalRaporPreview').classList.remove('hidden');
 
-            try {
-                const printWin = window.open('', '_blank', 'width=950,height=900');
-                if (printWin) {
-                    printWin.document.open();
-                    printWin.document.write(gCurrentRaporFullHTML);
-                    printWin.document.close();
-                }
-            } catch(e) {}
+            // Langsung unduh file Excel (.xlsx) rekap + rincian seluruh sekolah binaan
+            exportBaselineAllExcelFasil(validSchoolObjects, fasilName);
         }
 
         function getRaporPrintStylesFasil() {
@@ -2299,38 +2634,40 @@
 
         function generateSingleRaporHTMLFasil(s, fasilName) {
             let pmTableRows = '';
-            for (const k in s.pm?.sub_indikator || {}) {
+            const pmOrderedKeys = sortIndicatorKeys(Object.keys(s.pm?.sub_indikator || {}));
+            pmOrderedKeys.forEach(k => {
                 const val = s.pm.sub_indikator[k];
-                const displayKey = k.replace(/_/g, '.');
-                const meta = gRubrikCatalogMap.pm ? gRubrikCatalogMap.pm[k] : null;
+                const meta = getIndicatorMetaInfo('pm', k);
                 const isNA = val === '#N/A';
                 const valStyle = isNA ? 'color:#94a3b8;font-style:italic;' : 'color:#3730a3;font-weight:bold;';
+                const rowBg = meta.tipe_baris === 'Agregat Sub-Domain' ? 'background:#eef2ff;' : '';
 
                 pmTableRows += `
-                <tr>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta ? meta.nama : 'Sub-Indikator ' + displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta ? (meta.domain + ' &rsaquo; ' + meta.sub_domain) : '-'}</td>
+                <tr style="${rowBg}">
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${meta.kode}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta.nama}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta.domain} &rsaquo; ${meta.sub_domain}</td>
                     <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;${valStyle}">${val}</td>
                 </tr>`;
-            }
+            });
 
             let kkaTableRows = '';
-            for (const k in s.kka?.sub_indikator || {}) {
+            const kkaOrderedKeys = sortIndicatorKeys(Object.keys(s.kka?.sub_indikator || {}));
+            kkaOrderedKeys.forEach(k => {
                 const val = s.kka.sub_indikator[k];
-                const displayKey = k.replace(/_/g, '.');
-                const meta = gRubrikCatalogMap.kka ? gRubrikCatalogMap.kka[k] : null;
+                const meta = getIndicatorMetaInfo('kka', k);
                 const isNA = val === '#N/A';
                 const valStyle = isNA ? 'color:#94a3b8;font-style:italic;' : 'color:#6b21a8;font-weight:bold;';
+                const rowBg = meta.tipe_baris === 'Agregat Sub-Domain' ? 'background:#faf5ff;' : '';
 
                 kkaTableRows += `
-                <tr>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta ? meta.nama : 'Sub-Indikator ' + displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta ? (meta.domain + ' &rsaquo; ' + meta.sub_domain) : '-'}</td>
+                <tr style="${rowBg}">
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${meta.kode}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta.nama}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta.domain} &rsaquo; ${meta.sub_domain}</td>
                     <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;${valStyle}">${val}</td>
                 </tr>`;
-            }
+            });
 
             const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -2338,7 +2675,7 @@
             <div class="rapor-card-unit">
                 <div class="header">
                     <div class="instansi">Kementerian Pendidikan Dasar dan Menengah</div>
-                    <div class="balai">Balai Guru Penggerak / Balai GTK Provinsi Sumatera Barat</div>
+                    <div class="balai">Balai Guru dan Tenaga Kependidikan Provinsi Sumatera Barat</div>
                     <div class="judul">Rapor Evaluasi Baseline Program Sekolah Model 2026</div>
                 </div>
 
@@ -3670,9 +4007,6 @@
         // ==========================================
         // KAMUS RUBRIK CATALOG LOGIC
         // ==========================================
-        let gRubrikRawData = null;
-        let gRubrikCatalogMap = { pm: {}, kka: {} };
-
         async function loadRubrikCatalogData() {
             if (gRubrikRawData) return gRubrikRawData;
             try {

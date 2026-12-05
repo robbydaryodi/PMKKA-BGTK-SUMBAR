@@ -1076,10 +1076,10 @@
                                 <p class="text-sm text-blue-200 mt-1">Hasil asesmen Pembelajaran Mendalam (PM) &amp; Koding-Kecerdasan Artifisial (KKA).</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <a href="javascript:void(0)" onclick="downloadAllRaporBaselineAdmin()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-500/30 transition-colors shadow-sm cursor-pointer no-underline">
+                                <button type="button" onclick="downloadAllRaporBaselineAdmin()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-500/30 transition-colors shadow-sm cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 01-2-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     <span>📥 Download Rapor Keseluruhan</span>
-                                </a>
+                                </button>
                                 <button onclick="openModalKamusRubrik()" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 border border-white/20">
                                     <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                     <span>📖 Kamus Rubrik Baseline</span>
@@ -1429,9 +1429,9 @@
                                 <p class="text-xs text-slate-400 mt-0.5" id="modalStatusSchoolSub">NPSN: - | Kab/Kota: -</p>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button onclick="downloadPDFRaporBaselineCurrent()" title="Unduh Rapor PDF Resmi" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md hover:scale-105 cursor-pointer">
+                                <button onclick="downloadPDFRaporBaselineCurrent()" title="Unduh Rapor Baseline (.xlsx & PDF)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md hover:scale-105 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                    <span>📥 Unduh PDF Rapor</span>
+                                    <span>📥 Download Rapor</span>
                                 </button>
                                 <button onclick="closeModalDetailStatusSekolah()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-colors">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1454,17 +1454,17 @@
                                 </div>
                                 <div>
                                     <h3 class="font-extrabold text-sm sm:text-base text-white" id="modalRaporPreviewAdminTitle">Rapor Evaluasi Baseline</h3>
-                                    <p class="text-[11px] text-slate-400" id="modalRaporPreviewAdminSub">Pratinjau &amp; Cetak PDF Resmi</p>
+                                    <p class="text-[11px] text-slate-400" id="modalRaporPreviewAdminSub">File Excel (.xlsx) terunduh otomatis • Pratinjau &amp; Cetak PDF</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                                <button onclick="downloadRaporExcelFromModalAdmin()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    <span>📊 Unduh Excel (.xlsx)</span>
+                                </button>
                                 <button onclick="printRaporFromModalAdmin()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                                     <span>🖨️ Cetak / Simpan PDF</span>
-                                </button>
-                                <button onclick="downloadRaporHTMLFromModalAdmin()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                    <span>📥 Unduh File</span>
                                 </button>
                                 <button onclick="closeModalRaporPreviewAdmin()" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -9379,6 +9379,8 @@
         let gStatusSekolahWithFasil = [];
         let gFilteredStatusRows = [];
         let gStatusPage = 1;
+        let gRubrikRawData = null;
+        let gRubrikCatalogMap = { pm: {}, kka: {} };
 
         async function loadStatusSekolahModelData() {
             const container = document.getElementById('containerStatusSekolahTable');
@@ -9518,7 +9520,7 @@
                     <td class="px-4 py-3 text-center">
                         <div class="flex items-center justify-center gap-1.5">
                             <button onclick="openModalDetailStatusSekolah('${s.npsn}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer">📊 Detail Rapor</button>
-                            <a href="javascript:void(0)" onclick="downloadPDFRaporBaseline('${s.npsn}')" title="Unduh PDF Rapor Baseline" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer no-underline">📥 PDF</a>
+                            <button type="button" onclick="downloadPDFRaporBaseline('${s.npsn}')" title="Download Rapor Baseline (.xlsx & PDF)" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer">📥 Download Rapor</button>
                         </div>
                     </td>
                 </tr>`;
@@ -9635,27 +9637,309 @@
 
         let gAdminRaporFullHTML = '';
         let gAdminRaporFilename = 'Rapor_Baseline';
+        let gAdminRaporExcelPayload = null;
+
+        const ADMIN_SUBDOMAIN_LABELS_MAP = {
+            '1_1': { domain: 'Murid', sub_domain: 'Budaya Belajar', nama: 'Rekap Sub-Domain 1.1: Budaya Belajar' },
+            '2_1': { domain: 'Guru', sub_domain: 'Mengajar secara Efektif', nama: 'Rekap Sub-Domain 2.1: Mengajar secara Efektif' },
+            '2_2': { domain: 'Guru', sub_domain: 'Asesmen Otentik & Berkeadilan', nama: 'Rekap Sub-Domain 2.2: Asesmen Otentik & Berkeadilan' },
+            '2_3': { domain: 'Guru', sub_domain: 'Pengembangan Diri', nama: 'Rekap Sub-Domain 2.3: Pengembangan Diri' },
+            '3_1': { domain: 'Kepala Satpen', sub_domain: 'Kepemimpinan Pembelajaran Mendalam', nama: 'Rekap Sub-Domain 3.1: Kepemimpinan Pembelajaran' },
+            '3_2': { domain: 'Kepala Satpen', sub_domain: 'Pengelolaan Sumber Daya', nama: 'Rekap Sub-Domain 3.2: Pengelolaan Sumber Daya' },
+            '3_3': { domain: 'Kepala Satpen', sub_domain: 'Kemitraan dan Ekosistem', nama: 'Rekap Sub-Domain 3.3: Kemitraan dan Ekosistem' },
+            '3_4': { domain: 'Kepala Satpen', sub_domain: 'Pemanfaatan Teknologi Digital', nama: 'Rekap Sub-Domain 3.4: Pemanfaatan Teknologi Digital' }
+        };
+
+        function sanitizeAdminExcelFileName(name) {
+            return String(name || 'Rapor_Baseline')
+                .replace(/[\\/:*?"<>|,.]+/g, '_')
+                .replace(/\s+/g, '_')
+                .replace(/_+/g, '_')
+                .replace(/^_|_$/g, '');
+        }
+
+        function sanitizeAdminExcelSheetName(rawName, usedSet) {
+            let clean = String(rawName || 'Sheet')
+                .replace(/[:\\/?*\[\]]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!clean) clean = 'Sheet';
+            let candidate = clean.slice(0, 31);
+            let counter = 2;
+            while (usedSet.has(candidate.toLowerCase())) {
+                const suffix = ` (${counter++})`;
+                candidate = clean.slice(0, 31 - suffix.length) + suffix;
+            }
+            usedSet.add(candidate.toLowerCase());
+            return candidate;
+        }
+
+        function sortAdminIndicatorKeys(keys) {
+            return [...keys].sort((a, b) => {
+                const pa = a.split('_').map(Number);
+                const pb = b.split('_').map(Number);
+                const len = Math.max(pa.length, pb.length);
+                for (let i = 0; i < len; i++) {
+                    const va = pa[i] ?? -1;
+                    const vb = pb[i] ?? -1;
+                    if (va !== vb) return va - vb;
+                }
+                return 0;
+            });
+        }
+
+        function getAdminIndicatorMetaInfo(type, key) {
+            const catalog = (type === 'pm' ? gRubrikCatalogMap?.pm : gRubrikCatalogMap?.kka) || {};
+            if (catalog[key]) {
+                return {
+                    kode: key.replace(/_/g, '.'),
+                    tipe_baris: 'Sub-Indikator',
+                    domain: catalog[key].domain || '-',
+                    sub_domain: catalog[key].sub_domain || '-',
+                    nama: catalog[key].nama || ('Sub-Indikator ' + key.replace(/_/g, '.'))
+                };
+            }
+            if (ADMIN_SUBDOMAIN_LABELS_MAP[key]) {
+                return {
+                    kode: key.replace(/_/g, '.'),
+                    tipe_baris: 'Agregat Sub-Domain',
+                    domain: ADMIN_SUBDOMAIN_LABELS_MAP[key].domain,
+                    sub_domain: ADMIN_SUBDOMAIN_LABELS_MAP[key].sub_domain,
+                    nama: ADMIN_SUBDOMAIN_LABELS_MAP[key].nama
+                };
+            }
+            return {
+                kode: key.replace(/_/g, '.'),
+                tipe_baris: key.split('_').length === 2 ? 'Agregat Sub-Domain' : 'Sub-Indikator',
+                domain: '-',
+                sub_domain: '-',
+                nama: 'Indikator ' + key.replace(/_/g, '.')
+            };
+        }
+
+        function buildAdminSingleSchoolSheets(wb, s, fasilName, usedSheets, prefixTitle) {
+            const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const pmSubs = s.pm?.sub_indikator || {};
+            const kkaSubs = s.kka?.sub_indikator || {};
+            const pmKeys = sortAdminIndicatorKeys(Object.keys(pmSubs));
+            const kkaKeys = sortAdminIndicatorKeys(Object.keys(kkaSubs));
+
+            if (!prefixTitle) {
+                const summaryAOA = [
+                    ['KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'],
+                    ['BALAI GURU DAN TENAGA KEPENDIDIKAN PROVINSI SUMATERA BARAT'],
+                    ['RAPOR EVALUASI BASELINE PROGRAM SEKOLAH MODEL PM-KKA TAHUN 2026'],
+                    [],
+                    ['A. IDENTITAS SATUAN PENDIDIKAN'],
+                    ['Nama Sekolah', s.nama_sekolah || '-', 'Kabupaten / Kota', s.kab_kota || '-'],
+                    ['NPSN', s.npsn || '-', 'Provinsi', s.provinsi || 'Sumatera Barat'],
+                    ['Jenjang', s.jenjang || '-', 'Status Sekolah', s.status_sekolah || '-'],
+                    ['Status Pelaksana KKA', s.status_pelaksana_kka || '-', 'Status Pemilihan', s.status_pemilihan || '-'],
+                    ['Jumlah Guru', s.jumlah_guru || '-', 'Wilayah UPT', s.wilayah_upt || 'BGTK Sumatera Barat'],
+                    ['Fasilitator Pendamping', fasilName || s.fasilName || '-', 'Tanggal Unduh', todayDate],
+                    [],
+                    ['B. RINGKASAN SKOR & KATEGORI BASELINE'],
+                    ['Dimensi Evaluasi', 'Skor Baseline', 'Kategori Sekolah', 'Capaian Murid', 'Capaian Guru', 'Capaian Kepala Sekolah'],
+                    ['Pembelajaran Mendalam (PM)', s.pm?.skor ?? '-', s.pm?.kategori || '-', s.pm?.murid || '-', s.pm?.guru || '-', s.pm?.kepsek || '-'],
+                    ['Koding & Kecerdasan Artifisial (KKA)', s.kka?.skor ?? '-', s.kka?.kategori || '-', '-', s.kka?.guru || '-', s.kka?.kepsek || '-'],
+                    [],
+                    ['C. REKAPITULASI CAPAIAN PER SUB-DOMAIN'],
+                    ['Dimensi', 'Kode Sub-Domain', 'Domain', 'Sub-Domain', 'Capaian Baseline']
+                ];
+                pmKeys.filter(k => k.split('_').length === 2).forEach(k => {
+                    const m = getAdminIndicatorMetaInfo('pm', k);
+                    summaryAOA.push(['PM', m.kode, m.domain, m.sub_domain, pmSubs[k] ?? '-']);
+                });
+                kkaKeys.filter(k => k.split('_').length === 2).forEach(k => {
+                    const m = getAdminIndicatorMetaInfo('kka', k);
+                    summaryAOA.push(['KKA', m.kode, m.domain, m.sub_domain, kkaSubs[k] ?? '-']);
+                });
+
+                const wsSummary = XLSX.utils.aoa_to_sheet(summaryAOA);
+                wsSummary['!cols'] = [{ wch: 34 }, { wch: 28 }, { wch: 24 }, { wch: 34 }, { wch: 20 }, { wch: 24 }];
+                XLSX.utils.book_append_sheet(wb, wsSummary, sanitizeAdminExcelSheetName('Ringkasan & Profil', usedSheets));
+
+                const pmAOA = [
+                    [`RINCIAN INDIKATOR BASELINE PEMBELAJARAN MENDALAM (PM) — ${s.nama_sekolah} (NPSN: ${s.npsn})`],
+                    [`Skor PM: ${s.pm?.skor ?? '-'} | Kategori: ${s.pm?.kategori || '-'} | Murid: ${s.pm?.murid || '-'} | Guru: ${s.pm?.guru || '-'} | Kepsek: ${s.pm?.kepsek || '-'}`],
+                    [],
+                    ['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']
+                ];
+                pmKeys.forEach(k => {
+                    const m = getAdminIndicatorMetaInfo('pm', k);
+                    pmAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, pmSubs[k] ?? '-']);
+                });
+                const wsPM = XLSX.utils.aoa_to_sheet(pmAOA);
+                wsPM['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 16 }, { wch: 34 }, { wch: 62 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsPM, sanitizeAdminExcelSheetName('Rincian Baseline PM', usedSheets));
+
+                const kkaAOA = [
+                    [`RINCIAN INDIKATOR BASELINE KODING & KECERDASAN ARTIFISIAL (KKA) — ${s.nama_sekolah} (NPSN: ${s.npsn})`],
+                    [`Skor KKA: ${s.kka?.skor ?? '-'} | Kategori: ${s.kka?.kategori || '-'} | Pelaksana KKA: ${s.status_pelaksana_kka || '-'} | Guru: ${s.kka?.guru || '-'} | Kepsek: ${s.kka?.kepsek || '-'}`],
+                    [],
+                    ['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']
+                ];
+                kkaKeys.forEach(k => {
+                    const m = getAdminIndicatorMetaInfo('kka', k);
+                    kkaAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, kkaSubs[k] ?? '-']);
+                });
+                const wsKKA = XLSX.utils.aoa_to_sheet(kkaAOA);
+                wsKKA['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 16 }, { wch: 34 }, { wch: 62 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsKKA, sanitizeAdminExcelSheetName('Rincian Baseline KKA', usedSheets));
+            } else {
+                const schoolAOA = [
+                    [`RAPOR BASELINE SEKOLAH MODEL — ${s.nama_sekolah}`],
+                    [`NPSN: ${s.npsn} | Jenjang: ${s.jenjang} | Kab/Kota: ${s.kab_kota} | Status: ${s.status_sekolah || '-'} | Pelaksana KKA: ${s.status_pelaksana_kka || '-'}`],
+                    [`Fasilitator Pendamping: ${fasilName || s.fasilName || '-'}`],
+                    [],
+                    ['RINGKASAN SKOR BASELINE'],
+                    ['Dimensi', 'Skor', 'Kategori', 'Domain Murid', 'Domain Guru', 'Domain Kepsek'],
+                    ['Pembelajaran Mendalam (PM)', s.pm?.skor ?? '-', s.pm?.kategori || '-', s.pm?.murid || '-', s.pm?.guru || '-', s.pm?.kepsek || '-'],
+                    ['Koding & KA (KKA)', s.kka?.skor ?? '-', s.kka?.kategori || '-', '-', s.kka?.guru || '-', s.kka?.kepsek || '-'],
+                    [],
+                    ['1. RINCIAN INDIKATOR PEMBELAJARAN MENDALAM (PM)'],
+                    ['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']
+                ];
+                pmKeys.forEach(k => {
+                    const m = getAdminIndicatorMetaInfo('pm', k);
+                    schoolAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, pmSubs[k] ?? '-']);
+                });
+                schoolAOA.push([]);
+                schoolAOA.push(['2. RINCIAN INDIKATOR KODING & KECERDASAN ARTIFISIAL (KKA)']);
+                schoolAOA.push(['Kode', 'Jenis', 'Domain', 'Sub-Domain', 'Indikator Evaluasi', 'Capaian Baseline']);
+                kkaKeys.forEach(k => {
+                    const m = getAdminIndicatorMetaInfo('kka', k);
+                    schoolAOA.push([m.kode, m.tipe_baris, m.domain, m.sub_domain, m.nama, kkaSubs[k] ?? '-']);
+                });
+
+                const wsSchool = XLSX.utils.aoa_to_sheet(schoolAOA);
+                wsSchool['!cols'] = [{ wch: 12 }, { wch: 20 }, { wch: 16 }, { wch: 32 }, { wch: 58 }, { wch: 20 }];
+                XLSX.utils.book_append_sheet(wb, wsSchool, sanitizeAdminExcelSheetName(prefixTitle, usedSheets));
+            }
+        }
+
+        function exportBaselineSingleExcelAdmin(s) {
+            if (typeof XLSX === 'undefined') {
+                alert('Pustaka Excel (SheetJS) sedang dimuat. Silakan coba klik sekali lagi.');
+                return false;
+            }
+            const wb = XLSX.utils.book_new();
+            const usedSheets = new Set();
+            buildAdminSingleSchoolSheets(wb, s, s.fasilName || '-', usedSheets, null);
+            const fname = sanitizeAdminExcelFileName(`Rapor_Baseline_${s.nama_sekolah}_${s.npsn}`) + '.xlsx';
+            XLSX.writeFile(wb, fname);
+            return true;
+        }
+
+        function exportBaselineAllExcelAdmin(schoolObjects) {
+            if (typeof XLSX === 'undefined') {
+                alert('Pustaka Excel (SheetJS) sedang dimuat. Silakan coba klik sekali lagi.');
+                return false;
+            }
+            if (!schoolObjects || schoolObjects.length === 0) {
+                alert('Data status baseline sekolah tidak ditemukan.');
+                return false;
+            }
+            const wb = XLSX.utils.book_new();
+            const usedSheets = new Set();
+            const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            const rekapAOA = [
+                ['KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH'],
+                ['BALAI GURU DAN TENAGA KEPENDIDIKAN PROVINSI SUMATERA BARAT'],
+                ['REKAPITULASI RAPOR EVALUASI BASELINE SEKOLAH MODEL TAHUN 2026'],
+                [`Penyusun: Admin BGTK Sumatera Barat | Total Sekolah: ${schoolObjects.length} | Tanggal: ${todayDate}`],
+                [],
+                [
+                    'No', 'NPSN', 'Nama Sekolah', 'Jenjang', 'Kabupaten / Kota', 'Status Sekolah',
+                    'Pelaksana KKA', 'Jumlah Guru', 'Status Pemilihan', 'Fasilitator Pendamping',
+                    'Skor PM', 'Kategori PM', 'PM - Murid', 'PM - Guru', 'PM - Kepsek',
+                    'Skor KKA', 'Kategori KKA', 'KKA - Guru', 'KKA - Kepsek'
+                ]
+            ];
+
+            const allPmKeysSet = new Set();
+            const allKkaKeysSet = new Set();
+
+            schoolObjects.forEach((s, idx) => {
+                Object.keys(s.pm?.sub_indikator || {}).forEach(k => allPmKeysSet.add(k));
+                Object.keys(s.kka?.sub_indikator || {}).forEach(k => allKkaKeysSet.add(k));
+                rekapAOA.push([
+                    idx + 1, s.npsn || '-', s.nama_sekolah || '-', s.jenjang || '-', s.kab_kota || '-', s.status_sekolah || '-',
+                    s.status_pelaksana_kka || '-', s.jumlah_guru || '-', s.status_pemilihan || '-', s.fasilName || '-',
+                    s.pm?.skor ?? '-', s.pm?.kategori || '-', s.pm?.murid || '-', s.pm?.guru || '-', s.pm?.kepsek || '-',
+                    s.kka?.skor ?? '-', s.kka?.kategori || '-', s.kka?.guru || '-', s.kka?.kepsek || '-'
+                ]);
+            });
+
+            const wsRekap = XLSX.utils.aoa_to_sheet(rekapAOA);
+            wsRekap['!cols'] = [
+                { wch: 5 }, { wch: 12 }, { wch: 34 }, { wch: 10 }, { wch: 22 }, { wch: 14 },
+                { wch: 15 }, { wch: 12 }, { wch: 16 }, { wch: 28 },
+                { wch: 10 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+                { wch: 10 }, { wch: 16 }, { wch: 15 }, { wch: 15 }
+            ];
+            XLSX.utils.book_append_sheet(wb, wsRekap, sanitizeAdminExcelSheetName('Rekapitulasi Sekolah', usedSheets));
+
+            const sortedPmKeys = sortAdminIndicatorKeys([...allPmKeysSet]);
+            const pmMatrixAOA = [
+                ['No', 'NPSN', 'Nama Sekolah', 'Jenjang', 'Kab/Kota', 'Fasilitator', 'Skor PM', 'Kategori PM', ...sortedPmKeys.map(k => k.replace(/_/g, '.'))],
+                ['', '', 'Nama Indikator ->', '', '', '', '', '', ...sortedPmKeys.map(k => getAdminIndicatorMetaInfo('pm', k).nama)]
+            ];
+            schoolObjects.forEach((s, idx) => {
+                pmMatrixAOA.push([
+                    idx + 1, s.npsn || '-', s.nama_sekolah || '-', s.jenjang || '-', s.kab_kota || '-', s.fasilName || '-',
+                    s.pm?.skor ?? '-', s.pm?.kategori || '-',
+                    ...sortedPmKeys.map(k => s.pm?.sub_indikator?.[k] ?? '-')
+                ]);
+            });
+            const wsMatrixPM = XLSX.utils.aoa_to_sheet(pmMatrixAOA);
+            wsMatrixPM['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 32 }, { wch: 10 }, { wch: 20 }, { wch: 26 }, { wch: 10 }, { wch: 16 }, ...sortedPmKeys.map(() => ({ wch: 16 }))];
+            XLSX.utils.book_append_sheet(wb, wsMatrixPM, sanitizeAdminExcelSheetName('Matriks Indikator PM', usedSheets));
+
+            const sortedKkaKeys = sortAdminIndicatorKeys([...allKkaKeysSet]);
+            const kkaMatrixAOA = [
+                ['No', 'NPSN', 'Nama Sekolah', 'Jenjang', 'Kab/Kota', 'Fasilitator', 'Pelaksana KKA', 'Skor KKA', 'Kategori KKA', ...sortedKkaKeys.map(k => k.replace(/_/g, '.'))],
+                ['', '', 'Nama Indikator ->', '', '', '', '', '', '', ...sortedKkaKeys.map(k => getAdminIndicatorMetaInfo('kka', k).nama)]
+            ];
+            schoolObjects.forEach((s, idx) => {
+                kkaMatrixAOA.push([
+                    idx + 1, s.npsn || '-', s.nama_sekolah || '-', s.jenjang || '-', s.kab_kota || '-', s.fasilName || '-',
+                    s.status_pelaksana_kka || '-', s.kka?.skor ?? '-', s.kka?.kategori || '-',
+                    ...sortedKkaKeys.map(k => s.kka?.sub_indikator?.[k] ?? '-')
+                ]);
+            });
+            const wsMatrixKKA = XLSX.utils.aoa_to_sheet(kkaMatrixAOA);
+            wsMatrixKKA['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 32 }, { wch: 10 }, { wch: 20 }, { wch: 26 }, { wch: 15 }, { wch: 10 }, { wch: 16 }, ...sortedKkaKeys.map(() => ({ wch: 16 }))];
+            XLSX.utils.book_append_sheet(wb, wsMatrixKKA, sanitizeAdminExcelSheetName('Matriks Indikator KKA', usedSheets));
+
+            schoolObjects.forEach((s, idx) => {
+                buildAdminSingleSchoolSheets(wb, s, s.fasilName || '-', usedSheets, `${idx + 1}. ${s.nama_sekolah || s.npsn}`);
+            });
+
+            const fname = sanitizeAdminExcelFileName(`Rapor_Keseluruhan_Baseline_${schoolObjects.length}_Sekolah_Model_BGTK_Sumbar`) + '.xlsx';
+            XLSX.writeFile(wb, fname);
+            return true;
+        }
 
         function closeModalRaporPreviewAdmin() {
             document.getElementById('modalRaporPreviewAdmin').classList.add('hidden');
         }
 
-        function downloadRaporHTMLFromModalAdmin() {
-            if (!gAdminRaporFullHTML) return alert("Belum ada data rapor.");
-            const blob = new Blob([gAdminRaporFullHTML], { type: 'text/html;charset=utf-8' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = (gAdminRaporFilename || 'Rapor_Baseline').replace(/\s+/g, '_') + '.html';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+        function downloadRaporExcelFromModalAdmin() {
+            if (!gAdminRaporExcelPayload) return alert("Belum ada data rapor yang dipilih.");
+            if (gAdminRaporExcelPayload.mode === 'single') {
+                exportBaselineSingleExcelAdmin(gAdminRaporExcelPayload.school);
+            } else if (gAdminRaporExcelPayload.mode === 'all') {
+                exportBaselineAllExcelAdmin(gAdminRaporExcelPayload.schools);
+            }
         }
 
         function printRaporFromModalAdmin() {
             if (!gAdminRaporFullHTML) return alert("Belum ada data rapor.");
             const printWin = window.open('', '_blank', 'width=950,height=900');
             if (!printWin) {
-                alert("Pop-up blocker terdeteksi. Silakan gunakan tombol Unduh File untuk menyimpan dokumen.");
+                alert("Pop-up blocker terdeteksi. Izinkan pop-up pada browser untuk mencetak PDF, atau gunakan file Excel (.xlsx) yang telah diunduh.");
                 return;
             }
             printWin.document.open();
@@ -9664,14 +9948,20 @@
         }
 
         async function downloadPDFRaporBaseline(npsn) {
+            const cleanNpsn = String(npsn || '').trim();
             if (!gStatusSekolahRaw || Object.keys(gStatusSekolahRaw).length === 0) {
                 await loadStatusSekolahModelData();
             }
-            const s = gStatusSekolahRaw[npsn];
-            if (!s) return alert("Data sekolah tidak ditemukan.");
+            if (typeof loadRubrikCatalogData === 'function' && (!gRubrikRawData)) {
+                await loadRubrikCatalogData();
+            }
+            const rawSchool = gStatusSekolahRaw[cleanNpsn];
+            if (!rawSchool) return alert("Data sekolah tidak ditemukan.");
+            const s = (gStatusSekolahWithFasil || []).find(item => String(item.npsn).trim() === cleanNpsn) || rawSchool;
 
             const htmlUnit = generateSingleRaporHTMLAdmin(s);
-            gAdminRaporFilename = `Rapor_Baseline_${s.nama_sekolah}`;
+            gAdminRaporFilename = `Rapor_Baseline_${s.nama_sekolah}_${s.npsn}`;
+            gAdminRaporExcelPayload = { mode: 'single', school: s };
             gAdminRaporFullHTML = `
             <!DOCTYPE html>
             <html>
@@ -9700,23 +9990,19 @@
             </html>`;
 
             document.getElementById('modalRaporPreviewAdminTitle').textContent = `Rapor Baseline — ${s.nama_sekolah}`;
-            document.getElementById('modalRaporPreviewAdminSub').textContent = `NPSN: ${s.npsn} | Kab/Kota: ${s.kab_kota}`;
+            document.getElementById('modalRaporPreviewAdminSub').textContent = `NPSN: ${s.npsn} | Kab/Kota: ${s.kab_kota} | Pendamping: ${s.fasilName || '-'}`;
             document.getElementById('modalRaporPreviewAdminBody').innerHTML = htmlUnit;
             document.getElementById('modalRaporPreviewAdmin').classList.remove('hidden');
 
-            try {
-                const printWin = window.open('', '_blank', 'width=950,height=900');
-                if (printWin) {
-                    printWin.document.open();
-                    printWin.document.write(gAdminRaporFullHTML);
-                    printWin.document.close();
-                }
-            } catch(e) {}
+            exportBaselineSingleExcelAdmin(s);
         }
 
         async function downloadAllRaporBaselineAdmin() {
             if (!gStatusSekolahWithFasil || gStatusSekolahWithFasil.length === 0) {
                 await loadStatusSekolahModelData();
+            }
+            if (typeof loadRubrikCatalogData === 'function' && (!gRubrikRawData)) {
+                await loadRubrikCatalogData();
             }
             const rows = (gFilteredStatusRows && gFilteredStatusRows.length > 0) ? gFilteredStatusRows : gStatusSekolahWithFasil;
             if (!rows || rows.length === 0) {
@@ -9748,6 +10034,7 @@
             });
 
             gAdminRaporFilename = `Rapor_Keseluruhan_Baseline_${rows.length}_Sekolah`;
+            gAdminRaporExcelPayload = { mode: 'all', schools: rows };
             gAdminRaporFullHTML = `
             <!DOCTYPE html>
             <html>
@@ -9767,7 +10054,7 @@
                 <div style="padding: 20px;">
                     <div class="header" style="border-bottom:3px double #0f172a;padding-bottom:12px;margin-bottom:20px;">
                         <div class="instansi">Kementerian Pendidikan Dasar dan Menengah</div>
-                        <div class="balai">Balai Guru Penggerak / Balai GTK Provinsi Sumatera Barat</div>
+                        <div class="balai">Balai Guru dan Tenaga Kependidikan Provinsi Sumatera Barat</div>
                         <div class="judul" style="font-size:15px;margin-top:6px;">REKAPITULASI RAPOR EVALUASI BASELINE SEKOLAH MODEL 2026</div>
                         <div style="font-size:11px;color:#475569;margin-top:4px;font-weight:600;">Program Pendampingan Pengawasan &amp; Konsultatif Komunitas Belajar (PM-KKA)</div>
                     </div>
@@ -9821,7 +10108,7 @@
             const modalBodyHTML = `
                 <div class="header" style="border-bottom:3px double #0f172a;padding-bottom:12px;margin-bottom:20px;">
                     <div class="instansi text-center font-bold text-slate-500 uppercase text-xs">Kementerian Pendidikan Dasar dan Menengah</div>
-                    <div class="balai text-center font-black text-slate-900 uppercase text-base">Balai Guru Penggerak / Balai GTK Provinsi Sumatera Barat</div>
+                    <div class="balai text-center font-black text-slate-900 uppercase text-base">Balai Guru dan Tenaga Kependidikan Provinsi Sumatera Barat</div>
                     <div class="judul text-center font-black text-indigo-700 uppercase text-sm mt-1">REKAPITULASI RAPOR EVALUASI BASELINE SEKOLAH MODEL</div>
                 </div>
 
@@ -9840,6 +10127,7 @@
                             <th class="p-2 border border-slate-200 text-left">Nama Sekolah</th>
                             <th class="p-2 border border-slate-200 text-center">NPSN</th>
                             <th class="p-2 border border-slate-200 text-left">Kab/Kota</th>
+                            <th class="p-2 border border-slate-200 text-center">Jenjang</th>
                             <th class="p-2 border border-slate-200 text-left">Fasilitator</th>
                             <th class="p-2 border border-slate-200 text-center">PM</th>
                             <th class="p-2 border border-slate-200 text-center">KKA</th>
@@ -9857,14 +10145,7 @@
             document.getElementById('modalRaporPreviewAdminBody').innerHTML = modalBodyHTML;
             document.getElementById('modalRaporPreviewAdmin').classList.remove('hidden');
 
-            try {
-                const printWin = window.open('', '_blank', 'width=950,height=900');
-                if (printWin) {
-                    printWin.document.open();
-                    printWin.document.write(gAdminRaporFullHTML);
-                    printWin.document.close();
-                }
-            } catch(e) {}
+            exportBaselineAllExcelAdmin(rows);
         }
 
         function getRaporPrintStylesAdmin() {
@@ -9908,38 +10189,40 @@
 
         function generateSingleRaporHTMLAdmin(s) {
             let pmTableRows = '';
-            for (const k in s.pm?.sub_indikator || {}) {
+            const pmOrderedKeys = sortAdminIndicatorKeys(Object.keys(s.pm?.sub_indikator || {}));
+            pmOrderedKeys.forEach(k => {
                 const val = s.pm.sub_indikator[k];
-                const displayKey = k.replace(/_/g, '.');
-                const meta = gRubrikCatalogMap.pm ? gRubrikCatalogMap.pm[k] : null;
+                const meta = getAdminIndicatorMetaInfo('pm', k);
                 const isNA = val === '#N/A';
                 const valStyle = isNA ? 'color:#94a3b8;font-style:italic;' : 'color:#3730a3;font-weight:bold;';
+                const rowBg = meta.tipe_baris === 'Agregat Sub-Domain' ? 'background:#eef2ff;' : '';
 
                 pmTableRows += `
-                <tr>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta ? meta.nama : 'Sub-Indikator ' + displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta ? (meta.domain + ' &rsaquo; ' + meta.sub_domain) : '-'}</td>
+                <tr style="${rowBg}">
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${meta.kode}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta.nama}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta.domain} &rsaquo; ${meta.sub_domain}</td>
                     <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;${valStyle}">${val}</td>
                 </tr>`;
-            }
+            });
 
             let kkaTableRows = '';
-            for (const k in s.kka?.sub_indikator || {}) {
+            const kkaOrderedKeys = sortAdminIndicatorKeys(Object.keys(s.kka?.sub_indikator || {}));
+            kkaOrderedKeys.forEach(k => {
                 const val = s.kka.sub_indikator[k];
-                const displayKey = k.replace(/_/g, '.');
-                const meta = gRubrikCatalogMap.kka ? gRubrikCatalogMap.kka[k] : null;
+                const meta = getAdminIndicatorMetaInfo('kka', k);
                 const isNA = val === '#N/A';
                 const valStyle = isNA ? 'color:#94a3b8;font-style:italic;' : 'color:#6b21a8;font-weight:bold;';
+                const rowBg = meta.tipe_baris === 'Agregat Sub-Domain' ? 'background:#faf5ff;' : '';
 
                 kkaTableRows += `
-                <tr>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta ? meta.nama : 'Sub-Indikator ' + displayKey}</td>
-                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta ? (meta.domain + ' &rsaquo; ' + meta.sub_domain) : '-'}</td>
+                <tr style="${rowBg}">
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;font-weight:bold;font-family:monospace;">${meta.kode}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-weight:bold;">${meta.nama}</td>
+                    <td style="padding:5px 8px;border:1px solid #cbd5e1;font-size:9.5px;color:#64748b;">${meta.domain} &rsaquo; ${meta.sub_domain}</td>
                     <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;${valStyle}">${val}</td>
                 </tr>`;
-            }
+            });
 
             const todayDate = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -9947,7 +10230,7 @@
             <div class="rapor-card-unit">
                 <div class="header">
                     <div class="instansi">Kementerian Pendidikan Dasar dan Menengah</div>
-                    <div class="balai">Balai Guru Penggerak / Balai GTK Provinsi Sumatera Barat</div>
+                    <div class="balai">Balai Guru dan Tenaga Kependidikan Provinsi Sumatera Barat</div>
                     <div class="judul">Rapor Evaluasi Baseline Program Sekolah Model 2026</div>
                 </div>
 
@@ -10033,9 +10316,6 @@
         // ==========================================
         // KAMUS RUBRIK CATALOG LOGIC
         // ==========================================
-        let gRubrikRawData = null;
-        let gRubrikCatalogMap = { pm: {}, kka: {} };
-
         async function loadRubrikCatalogData() {
             if (gRubrikRawData) return gRubrikRawData;
             try {
