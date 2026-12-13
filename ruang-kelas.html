@@ -89,10 +89,17 @@
                     <option value="">Semua Wilayah</option>
                 </select>
                 <select id="filterStatusRekaman" onchange="applyFilters()" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/10 shadow-2xs">
-                    <option value="">Semua Rekaman</option>
+                    <option value="">Semua Status</option>
+                    <option value="siap">✅ Siap Lapor (ST &amp; Rekaman)</option>
+                    <option value="ada_st">📄 Ada Surat Tugas</option>
+                    <option value="belum_st">⚠️ Belum Ada ST</option>
                     <option value="ada">🎬 Ada Rekaman</option>
                     <option value="belum">⏳ Belum Rekaman</option>
                 </select>
+                <button onclick="eksporRekapPelaporanCSV()" title="Unduh Rekap Kelengkapan ST &amp; Rekaman (.csv)" class="bg-white hover:bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 flex items-center gap-1 shadow-2xs shrink-0 transition-colors">
+                    <span>📥</span>
+                    <span class="hidden md:inline">Ekspor Rekap</span>
+                </button>
                 <!-- Hidden placeholders for countMandiri and countGabungan so JS won't break -->
                 <span id="countMandiri" class="hidden">51</span>
                 <span id="countGabungan" class="hidden">3</span>
@@ -141,61 +148,97 @@
                 </button>
             </div>
 
-            <!-- Scrollable Content -->
-            <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
-                <!-- GMeet Card (Ruang Utama) -->
-                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Ruang Utama Google Meet</div>
-                        <div id="drawerGMeetUrlText" class="text-xs font-mono text-emerald-950 font-bold truncate">https://meet.google.com/...</div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <a id="drawerBtnBukaGMeet" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-2xs">
-                            <span>Masuk</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                        </a>
-                        <button id="drawerBtnSalinGMeet" onclick="salinGMeetDrawer()" class="p-1.5 bg-white hover:bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-300 text-xs font-bold transition-colors" title="Salin Tautan">
-                            📋
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Breakout Room (BOR 1 - 5) Section in Drawer -->
-                <div class="bg-teal-50/70 border border-teal-200/90 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <div class="text-[10px] font-black text-teal-900 uppercase tracking-wider flex items-center gap-1">
-                            <span>🗂️ Ruang Diskusi Kelompok (BOR 1 - 5)</span>
-                        </div>
-                        <span class="text-[9px] bg-teal-200/80 text-teal-900 font-bold px-2 py-0.5 rounded-full border border-teal-300">Open &amp; Auto-Record</span>
-                    </div>
-                    <div id="drawerBorListContainer" class="space-y-1.5">
-                        <!-- Populated by JS -->
-                    </div>
-                </div>
-
-                <!-- Info Pendamping (Fasilitator & Admin) -->
+            <!-- Info Pendamping & Sub-Tab Segmented Control -->
+            <div class="px-5 pt-3 pb-2.5 border-b border-slate-100 bg-white space-y-2.5">
                 <div class="grid grid-cols-2 gap-2 text-xs">
-                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
-                        <div class="text-[10px] font-bold text-slate-400 uppercase">Fasilitator Pendamping</div>
+                    <div class="bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/80">
+                        <div class="text-[9px] font-bold text-slate-400 uppercase">Fasilitator Pendamping</div>
                         <div id="drawerFasilNama" class="font-bold text-slate-800 truncate mt-0.5">-</div>
                     </div>
-                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
-                        <div class="text-[10px] font-bold text-slate-400 uppercase">Admin BGTK</div>
+                    <div class="bg-slate-50 px-2.5 py-2 rounded-xl border border-slate-200/80">
+                        <div class="text-[9px] font-bold text-slate-400 uppercase">Admin BGTK</div>
                         <div id="drawerAdminNama" class="font-bold text-slate-800 truncate mt-0.5">-</div>
                     </div>
                 </div>
+                <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+                    <button id="drawerTabBtnSiklus" onclick="setDrawerTab('siklus')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-white text-indigo-700 shadow-2xs transition-all">
+                        📋 Siklus (1–7)
+                    </button>
+                    <button id="drawerTabBtnST" onclick="setDrawerTab('st')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        📄 Surat Tugas <span id="drawerTabBadgeST" class="text-[9px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded-full ml-0.5">0</span>
+                    </button>
+                    <button id="drawerTabBtnMeet" onclick="setDrawerTab('meet')" class="px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all">
+                        🎥 Meet &amp; BOR
+                    </button>
+                </div>
+            </div>
 
-                <!-- SEKSI UTAMA: DAFTAR SESI & REKAMAN VIDEO (FOKUS 100%) -->
-                <div class="pt-2">
-                    <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
-                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <span>📅 JADWAL SESI &amp; REKAMAN VIDEO</span>
-                        </h4>
-                        <span id="drawerBadgeTotalSesi" class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-extrabold border border-purple-200">0 Sesi</span>
+            <!-- Scrollable Content -->
+            <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
+                <!-- TAB 1 (DEFAULT): SIKLUS & BUKTI PELAPORAN (1-7) + REKAMAN -->
+                <div id="panelDrawerSiklus" class="space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200">
+                            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">📋 Kelengkapan Bukti Per Siklus (1–7)</h4>
+                            <span id="drawerBadgeSTSummary" class="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded font-extrabold border border-emerald-200">0/7 ST</span>
+                        </div>
+                        <div id="drawerSiklusChecklistContainer" class="space-y-2">
+                            <!-- Injected via JS -->
+                        </div>
                     </div>
 
-                    <div id="drawerDaftarSesiContainer" class="space-y-2.5">
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-200">
+                            <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>🎬 REKAMAN SESI &amp; BREAKOUT ROOM</span>
+                            </h4>
+                            <span id="drawerBadgeTotalSesi" class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded font-extrabold border border-purple-200">0 Sesi</span>
+                        </div>
+                        <div id="drawerDaftarSesiContainer" class="space-y-2.5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: ARSIP SURAT TUGAS & SUKET -->
+                <div id="panelDrawerST" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">📄 Daftar Dokumen Surat Tugas</h4>
+                        <span id="drawerBadgeTotalST" class="text-[10px] bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded font-extrabold border border-indigo-200">0 Dokumen</span>
+                    </div>
+                    <div id="drawerArsipSTContainer" class="space-y-2">
                         <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: RUANG MEET & BREAKOUT ROOM -->
+                <div id="panelDrawerMeet" class="hidden space-y-4">
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Ruang Utama Google Meet</div>
+                            <div id="drawerGMeetUrlText" class="text-xs font-mono text-emerald-950 font-bold truncate">https://meet.google.com/...</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a id="drawerBtnBukaGMeet" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-2xs">
+                                <span>Masuk</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            </a>
+                            <button id="drawerBtnSalinGMeet" onclick="salinGMeetDrawer()" class="p-1.5 bg-white hover:bg-emerald-100 text-emerald-800 rounded-lg border border-emerald-300 text-xs font-bold transition-colors" title="Salin Tautan">
+                                📋
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50/70 border border-teal-200/90 rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="text-[10px] font-black text-teal-900 uppercase tracking-wider flex items-center gap-1">
+                                <span>🗂️ Ruang Diskusi Kelompok (BOR 1 - 5)</span>
+                            </div>
+                            <span class="text-[9px] bg-teal-200/80 text-teal-900 font-bold px-2 py-0.5 rounded-full border border-teal-300">Open &amp; Auto-Record</span>
+                        </div>
+                        <div id="drawerBorListContainer" class="space-y-1.5">
+                            <!-- Populated by JS -->
+                        </div>
                     </div>
                 </div>
             </div>
@@ -268,6 +311,39 @@
     </div>
 
     <!-- ============================
+         MODAL PRATINJAU SURAT TUGAS PDF (IN-APP DOCUMENT VIEWER)
+         ============================ -->
+    <div id="modalPreviewSuratTugas" onclick="if(event.target===this)tutupModalPreviewST()" class="hidden fixed inset-0 z-60 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-900 rounded-2xl w-full max-w-4xl shadow-2xl border border-slate-800 overflow-hidden flex flex-col fade-in">
+            <div class="p-3.5 sm:p-4 border-b border-slate-800 flex items-center justify-between text-white bg-slate-900/95">
+                <div class="min-w-0 pr-3">
+                    <div class="flex items-center gap-2 mb-0.5">
+                        <span id="modalSTBadge" class="text-[9px] font-black uppercase tracking-wider text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-800">Surat Tugas</span>
+                        <span id="modalSTNomor" class="hidden text-[10px] font-mono text-slate-300 bg-slate-800 px-2 py-0.5 rounded border border-slate-700"></span>
+                    </div>
+                    <h3 id="modalSTJudul" class="text-xs sm:text-sm font-bold text-white truncate">Dokumen Surat Tugas</h3>
+                    <div id="modalSTMeta" class="text-[11px] text-slate-400 mt-0.5 font-medium truncate">Kombel • Fasilitator</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="modalSTBtnSalin" onclick="salinLinkSTModal(this)" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition">
+                        <span>📋 Salin Link</span>
+                    </button>
+                    <a id="modalSTDriveLink" href="#" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs">
+                        <span>Buka Drive</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                    <button onclick="tutupModalPreviewST()" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="relative w-full h-[76vh] bg-slate-950 flex items-center justify-center">
+                <iframe id="iframePreviewST" class="w-full h-full border-0" allow="autoplay"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================
          JAVASCRIPT LOGIC
          ============================ -->
     <script>
@@ -291,6 +367,8 @@
         let gSesiKombels = {};
         let gKelasList54 = [];
         let gCurrentFilterTab = 'semua';
+        let gRekapSTById = {};
+        let gCurrentSTModalUrl = '';
 
         // 3 Kelas Gabungan Resmi
         const KELAS_GABUNGAN_CONFIG = {
@@ -503,7 +581,10 @@
                 }
 
                 build54KelasList();
-                await mergeDriveBaselineIntoSesi();
+                await Promise.all([
+                    mergeDriveBaselineIntoSesi(),
+                    loadRekapSTKombel()
+                ]);
                 populateFilterWilayah();
                 renderCards();
 
@@ -624,11 +705,15 @@
                 // Select filter kab
                 if (kab && k.wilayah !== kab) return false;
 
-                // Filter Rekaman
+                // Filter Status Rekaman & Surat Tugas
                 if (filterRekaman) {
-                    const sesiObj = gSesiKombels[k.primary_id] || (k.secondary_id ? gSesiKombels[k.secondary_id] : null) || {};
-                    const sesiList = Object.values(sesiObj);
+                    const sesiList = getMergedSesiList(k);
                     const hasRekaman = sesiList.some(s => s && !!s.link_rekaman);
+                    const stSummary = getMergedSTForKelas(k);
+                    const hasST = stSummary.siklusTerisi > 0;
+                    if (filterRekaman === 'siap' && !(hasRekaman && hasST)) return false;
+                    if (filterRekaman === 'ada_st' && !hasST) return false;
+                    if (filterRekaman === 'belum_st' && hasST) return false;
                     if (filterRekaman === 'ada' && !hasRekaman) return false;
                     if (filterRekaman === 'belum' && hasRekaman) return false;
                 }
@@ -662,11 +747,16 @@
                 const isGabungan = k.tipe === 'gabungan';
                 const hasMeet = k.link_gmeet && k.link_gmeet.includes('meet.google.com');
 
-                // Ambil daftar sesi gabungan (Firebase + Arsip Drive)
+                // Ambil daftar sesi gabungan (Firebase + Arsip Drive) & ST
                 const sesiList = getMergedSesiList(k);
                 const rekamanList = sesiList.filter(s => s && !!s.link_rekaman);
                 const countSesi = sesiList.length;
                 const countRekaman = rekamanList.length;
+                const stInfo = getMergedSTForKelas(k);
+                const stCount = stInfo.siklusTerisi;
+                const stBadgeClass = stCount >= 5
+                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                    : (stCount > 0 ? 'text-indigo-700 bg-indigo-50 border-indigo-200' : 'text-slate-400 bg-slate-50 border-slate-200');
 
                 return `
                 <div class="px-4 py-3.5 sm:px-6 sm:py-4 hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 group border-b border-slate-100 last:border-b-0">
@@ -690,6 +780,8 @@
                                 <span>Admin: <strong class="text-slate-700">${k.admin || '-'}</strong></span>
                                 <span class="text-slate-300">•</span>
                                 <span>${countRekaman > 0 ? `<strong class="text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.2 rounded">🎬 ${countRekaman} Rekaman</strong>` : (countSesi > 0 ? `<span class="text-amber-700">${countSesi} Sesi</span>` : '<span class="text-slate-400">0 Rekaman</span>')}</span>
+                                <span class="text-slate-300">•</span>
+                                <strong class="px-1.5 py-0.2 rounded border ${stBadgeClass}">📄 ${stCount}/7 ST</strong>
                             </div>
                         </div>
                     </div>
@@ -763,8 +855,15 @@
             document.getElementById('drawerBadgeTotalSesi').textContent = `${sesiList.length} Sesi`;
             renderDrawerSesiItems(sesiList);
 
+            // Render Siklus 1-7 & Arsip ST
+            renderDrawerSiklusChecklist(k, sesiList);
+            renderDrawerArsipST(k);
+
             // Render Breakout Rooms in Drawer
             renderDrawerBorItems(k.bor_links);
+
+            // Default tab: Siklus & Bukti (1-7)
+            setDrawerTab('siklus');
 
             document.getElementById('drawerDetailKombel').classList.remove('hidden');
         }
@@ -1124,6 +1223,276 @@
                 alert("Tautan Google Meet berhasil disalin ke clipboard:\n" + url);
             });
         }
+
+        async function loadRekapSTKombel() {
+            try {
+                const res = await fetch('./rekap_st_kombel.json');
+                if (!res.ok) return;
+                const list = await res.json();
+                gRekapSTById = {};
+                list.forEach(item => {
+                    if (!item || !item.kombel_id) return;
+                    if (!gRekapSTById[item.kombel_id]) gRekapSTById[item.kombel_id] = [];
+                    gRekapSTById[item.kombel_id].push(item);
+                });
+            } catch (e) {
+                console.warn('Gagal memuat rekap_st_kombel.json:', e);
+            }
+        }
+
+        function getMergedSTForKelas(k) {
+            const entries = [];
+            if (k.primary_id && gRekapSTById[k.primary_id]) entries.push(...gRekapSTById[k.primary_id]);
+            if (k.secondary_id && gRekapSTById[k.secondary_id]) entries.push(...gRekapSTById[k.secondary_id]);
+
+            const bySiklus = {};
+            for (let i = 1; i <= 7; i++) {
+                bySiklus[i] = {
+                    siklus: i,
+                    st_docs: [],
+                    tanggal_pelaksanaan: [],
+                    jumlah_jp: [],
+                    link_rekaman_sheet: [],
+                    link_suket_error: []
+                };
+            }
+            const seenDocIds = new Set();
+            const allDocs = [];
+
+            entries.forEach(entry => {
+                (entry.siklus || []).forEach(s => {
+                    const target = bySiklus[s.siklus];
+                    if (!target) return;
+                    if (s.tanggal_pelaksanaan) target.tanggal_pelaksanaan.push(s.tanggal_pelaksanaan);
+                    if (s.jumlah_jp) target.jumlah_jp.push(s.jumlah_jp);
+                    (s.link_rekaman_sheet || []).forEach(u => {
+                        if (!target.link_rekaman_sheet.includes(u)) target.link_rekaman_sheet.push(u);
+                    });
+                    (s.link_suket_error || []).forEach(u => {
+                        if (!target.link_suket_error.includes(u)) target.link_suket_error.push(u);
+                    });
+                    (s.st_docs || []).forEach(doc => {
+                        const key = `${s.siklus}:${doc.id || doc.link}`;
+                        if (!seenDocIds.has(key)) {
+                            seenDocIds.add(key);
+                            const docObj = { ...doc, siklus: s.siklus, sub_kombel: entry.nama_kombel };
+                            target.st_docs.push(docObj);
+                            allDocs.push(docObj);
+                        }
+                    });
+                });
+            });
+
+            let siklusTerisi = 0;
+            for (let i = 1; i <= 7; i++) {
+                if (bySiklus[i].st_docs.length > 0) siklusTerisi++;
+            }
+            return { bySiklus, allDocs, siklusTerisi };
+        }
+
+        function setDrawerTab(tab) {
+            const tabs = {
+                siklus: { btn: 'drawerTabBtnSiklus', panel: 'panelDrawerSiklus' },
+                st: { btn: 'drawerTabBtnST', panel: 'panelDrawerST' },
+                meet: { btn: 'drawerTabBtnMeet', panel: 'panelDrawerMeet' }
+            };
+            Object.entries(tabs).forEach(([key, cfg]) => {
+                const btn = document.getElementById(cfg.btn);
+                const panel = document.getElementById(cfg.panel);
+                if (!btn || !panel) return;
+                if (key === tab) {
+                    btn.className = 'px-2 py-1.5 rounded-lg text-[11px] font-bold bg-white text-indigo-700 shadow-2xs transition-all';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderDrawerSiklusChecklist(k, sesiList) {
+            const container = document.getElementById('drawerSiklusChecklistContainer');
+            const badge = document.getElementById('drawerBadgeSTSummary');
+            const tabBadge = document.getElementById('drawerTabBadgeST');
+            if (!container) return;
+
+            const stInfo = getMergedSTForKelas(k);
+            if (badge) badge.textContent = `${stInfo.siklusTerisi}/7 ST`;
+            if (tabBadge) tabBadge.textContent = stInfo.allDocs.length;
+
+            const html = [];
+            for (let i = 1; i <= 7; i++) {
+                const s = stInfo.bySiklus[i];
+                const hasST = s.st_docs.length > 0;
+                const hasSuket = s.link_suket_error.length > 0;
+                const tglText = s.tanggal_pelaksanaan.join(' / ').replace(/\s*00:00:00/g, '').trim();
+                const jpText = s.jumlah_jp.join(' • ').replace(/\n+/g, ', ').trim();
+
+                const stButtons = s.st_docs.map((doc, idx) => {
+                    const isFolder = String(doc.link || '').includes('/folders/');
+                    const label = s.st_docs.length > 1 ? `ST ${idx + 1}` : 'Lihat ST';
+                    if (isFolder) {
+                        return `<a href="${doc.link}" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">📁 Folder ST ↗</a>`;
+                    }
+                    const safeName = String(doc.nama_file || `Surat Tugas Pendampingan ${i}`).replace(/'/g, "\'");
+                    const safeNo = String(doc.nomor_surat || '').replace(/'/g, "\'");
+                    const safeK = String(k.nama_kelas || '').replace(/'/g, "\'");
+                    return `<button onclick="bukaModalPreviewST('${doc.link}', '${safeName}', ${i}, '${safeNo}', '${safeK}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-2xs">📄 ${label}</button>`;
+                }).join('');
+
+                const suketButtons = s.link_suket_error.map((u, idx) =>
+                    `<button onclick="bukaModalPreviewST('${u}', 'Surat Keterangan Lupa Rekam (Pendampingan ${i})', ${i}, '', '${String(k.nama_kelas || '').replace(/'/g, "\'")}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition-colors">📑 Suket ${s.link_suket_error.length > 1 ? idx + 1 : ''}</button>`
+                ).join('');
+
+                html.push(`
+                <div class="p-2.5 rounded-xl border ${hasST ? 'border-emerald-200/90 bg-emerald-50/30' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-md ${hasST ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'} font-black text-[10px] flex items-center justify-center shrink-0">${i}</span>
+                            <span class="text-xs font-bold text-slate-800">Pendampingan ${i}${i >= 6 ? ' (Luring/TM)' : ''}</span>
+                            ${jpText ? `<span class="text-[9px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">${jpText}</span>` : ''}
+                        </div>
+                        ${tglText ? `<div class="text-[10px] text-slate-500 mt-0.5 pl-6.5 truncate">📅 ${tglText}</div>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pl-6.5 sm:pl-0 shrink-0">
+                        ${hasST ? stButtons : `<span class="text-[10px] text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/70">Belum ada ST</span>`}
+                        ${suketButtons}
+                    </div>
+                </div>
+                `);
+            }
+            container.innerHTML = html.join('');
+        }
+
+        function renderDrawerArsipST(k) {
+            const container = document.getElementById('drawerArsipSTContainer');
+            const badge = document.getElementById('drawerBadgeTotalST');
+            if (!container) return;
+
+            const stInfo = getMergedSTForKelas(k);
+            if (badge) badge.textContent = `${stInfo.allDocs.length} Dokumen`;
+
+            if (stInfo.allDocs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 bg-slate-50 rounded-xl border border-slate-200/80 p-5">
+                        <div class="text-xl mb-1">📄</div>
+                        <h5 class="text-xs font-bold text-slate-700">Belum Ada Surat Tugas Terindeks</h5>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Surat tugas yang diunggah ke folder Admin akan otomatis muncul di sini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = stInfo.allDocs.map((doc, idx) => {
+                const isFolder = String(doc.link || '').includes('/folders/');
+                const safeName = String(doc.nama_file || `Surat Tugas Pendampingan ${doc.siklus}`).replace(/'/g, "\'");
+                const safeNo = String(doc.nomor_surat || '').replace(/'/g, "\'");
+                const safeK = String(k.nama_kelas || '').replace(/'/g, "\'");
+                return `
+                <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2 shadow-2xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 mb-0.5">
+                                <span class="text-[9px] font-black uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.2 rounded">Pendampingan ${doc.siklus}</span>
+                                ${doc.nomor_surat ? `<span class="text-[9px] font-mono text-slate-500 truncate">No: ${doc.nomor_surat}</span>` : ''}
+                            </div>
+                            <h5 class="text-xs font-bold text-slate-900 break-words">${doc.nama_file || `Dokumen ST #${idx + 1}`}</h5>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+                        ${isFolder
+                            ? `<a href="${doc.link}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">📁 Buka Folder Drive ↗</a>`
+                            : `<button onclick="bukaModalPreviewST('${doc.link}', '${safeName}', ${doc.siklus}, '${safeNo}', '${safeK}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-2xs">📄 Pratinjau PDF</button>`
+                        }
+                        <a href="${doc.link}" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-indigo-700 hover:bg-indigo-50 transition-colors">Buka Drive ↗</a>
+                        <button onclick="salinLinkRekaman('${doc.link}', this)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all">📋 Salin Link</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function bukaModalPreviewST(url, namaFile, siklus, nomorSurat, namaKombel) {
+            const modal = document.getElementById('modalPreviewSuratTugas');
+            const iframe = document.getElementById('iframePreviewST');
+            if (!modal || !iframe) return;
+
+            let embedUrl = url;
+            const m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (m && m[1]) {
+                embedUrl = `https://drive.google.com/file/d/${m[1]}/preview`;
+            }
+
+            gCurrentSTModalUrl = url;
+            document.getElementById('modalSTBadge').textContent = siklus ? `Surat Tugas Pendampingan ${siklus}` : 'Dokumen Surat Tugas';
+            const noEl = document.getElementById('modalSTNomor');
+            if (noEl) {
+                if (nomorSurat) {
+                    noEl.textContent = `No: ${nomorSurat}`;
+                    noEl.classList.remove('hidden');
+                } else {
+                    noEl.classList.add('hidden');
+                }
+            }
+            document.getElementById('modalSTJudul').textContent = namaFile || 'Surat Tugas';
+            document.getElementById('modalSTMeta').textContent = namaKombel || 'PM-KKA BGTK Sumbar';
+            document.getElementById('modalSTDriveLink').href = url;
+            iframe.src = embedUrl;
+            modal.classList.remove('hidden');
+        }
+
+        function tutupModalPreviewST() {
+            const modal = document.getElementById('modalPreviewSuratTugas');
+            const iframe = document.getElementById('iframePreviewST');
+            if (modal) modal.classList.add('hidden');
+            if (iframe) iframe.src = '';
+        }
+
+        function salinLinkSTModal(btn) {
+            if (!gCurrentSTModalUrl) return;
+            salinLinkRekaman(gCurrentSTModalUrl, btn);
+        }
+
+        function eksporRekapPelaporanCSV() {
+            const headers = ['No', 'Nama Kelas / Kombel', 'Wilayah', 'Fasilitator', 'Admin', 'Jumlah Rekaman', 'ST Terisi (dari 7)', 'ST P1', 'ST P2', 'ST P3', 'ST P4', 'ST P5', 'ST P6', 'ST P7'];
+            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const lines = [headers.map(esc).join(',')];
+
+            gKelasList54.forEach((k, idx) => {
+                const sesiList = getMergedSesiList(k);
+                const rekCount = sesiList.filter(s => s && !!s.link_rekaman).length;
+                const stInfo = getMergedSTForKelas(k);
+                const stCols = [];
+                for (let i = 1; i <= 7; i++) {
+                    stCols.push(stInfo.bySiklus[i].st_docs.map(d => d.link).join(' | '));
+                }
+                lines.push([
+                    idx + 1,
+                    k.nama_kelas,
+                    k.wilayah,
+                    k.fasil,
+                    k.admin,
+                    rekCount,
+                    `${stInfo.siklusTerisi}/7`,
+                    ...stCols
+                ].map(esc).join(','));
+            });
+
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Rekap_Pelaporan_ST_Rekaman_PMKKA_2026_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                tutupModalPreviewST();
+                tutupModalPlayerRekaman();
+            }
+        });
 
         // Jalankan saat dokumen siap
         document.addEventListener('DOMContentLoaded', initPage);
