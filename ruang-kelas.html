@@ -368,6 +368,7 @@
         let gKelasList54 = [];
         let gCurrentFilterTab = 'semua';
         let gRekapSTById = {};
+        let gDurasiDriveById = {};
         let gCurrentSTModalUrl = '';
 
         // 3 Kelas Gabungan Resmi
@@ -425,6 +426,13 @@
             return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         }
 
+        function getExactDurasiByDriveId(driveId) {
+            if (!driveId) return '';
+            const meta = gDurasiDriveById[driveId];
+            if (!meta) return '';
+            return typeof meta === 'string' ? meta : (meta.durasi || '');
+        }
+
         function getMergedSesiList(k) {
             const merged = new Map();
             const sources = [gSesiKombels[k.primary_id]];
@@ -435,9 +443,17 @@
                 if (!obj) return;
                 Object.entries(obj).forEach(([sKey, s]) => {
                     if (!s) return;
-                    const dedupKey = s.link_rekaman ? extractDriveIdRuang(s.link_rekaman) : sKey;
+                    const driveId = s.link_rekaman ? extractDriveIdRuang(s.link_rekaman) : '';
+                    const dedupKey = driveId || sKey;
+                    const exactDur = getExactDurasiByDriveId(driveId);
                     if (!merged.has(dedupKey)) {
-                        merged.set(dedupKey, { key: sKey, ...s });
+                        merged.set(dedupKey, {
+                            key: sKey,
+                            ...s,
+                            durasi: exactDur || s.durasi || ''
+                        });
+                    } else if (exactDur && !merged.get(dedupKey).durasi) {
+                        merged.get(dedupKey).durasi = exactDur;
                     }
                 });
             });
@@ -568,17 +584,41 @@
                 try {
                     const snapSesi = await db.ref('jadwal_sesi_kombel').once('value');
                     if (snapSesi && snapSesi.val()) {
-                        Object.assign(gSesiKombels, snapSesi.val());
+                        const valSesi = snapSesi.val();
+                        if (valSesi._meta_durasi_drive) {
+                            Object.assign(gDurasiDriveById, valSesi._meta_durasi_drive);
+                            delete valSesi._meta_durasi_drive;
+                        }
+                        Object.assign(gSesiKombels, valSesi);
                     }
                 } catch(eSDK) {
                     try {
                         const resSesi = await fetch(`${FIREBASE_DB_URL}/jadwal_sesi_kombel.json`);
                         if (resSesi.ok) {
                             const dataSesi = await resSesi.json();
-                            if (dataSesi) Object.assign(gSesiKombels, dataSesi);
+                            if (dataSesi) {
+                                if (dataSesi._meta_durasi_drive) {
+                                    Object.assign(gDurasiDriveById, dataSesi._meta_durasi_drive);
+                                    delete dataSesi._meta_durasi_drive;
+                                }
+                                Object.assign(gSesiKombels, dataSesi);
+                            }
                         }
                     } catch(e) {}
                 }
+
+                // Fallback: baca juga durasi dari node arsip_rekaman_drive jika tersedia
+                try {
+                    const snapArsip = await db.ref('arsip_rekaman_drive').once('value');
+                    const valArsip = snapArsip && snapArsip.val();
+                    if (valArsip) {
+                        Object.entries(valArsip).forEach(([fId, item]) => {
+                            if (item && item.durasi && !gDurasiDriveById[fId]) {
+                                gDurasiDriveById[fId] = { durasi: item.durasi };
+                            }
+                        });
+                    }
+                } catch(eArsip) {}
 
                 build54KelasList();
                 await Promise.all([
@@ -1069,7 +1109,6 @@
                 const isFileSizeInDurasi = /(?:💾|\b(?:KB|MB|GB|TB)\b)/i.test(rawDurasi);
                 const isZeroDurasi = /^0+\s*(?:menit|detik|jam|m|s)?$/i.test(rawDurasi);
                 const durasiLabel = (!rawDurasi || isFileSizeInDurasi || isZeroDurasi) ? '' : rawDurasi;
-                const ukuranLabel = String(s.ukuran || (isFileSizeInDurasi ? rawDurasi.replace(/💾\s*/g, '') : '')).trim();
 
                 return `
                 <div class="p-3 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition-all shadow-2xs space-y-2">
@@ -1083,7 +1122,6 @@
                                 <div class="text-[10px] text-slate-500 font-medium flex items-center flex-wrap gap-1.5 mt-0.5">
                                     <span>📅 ${tgl} ${jam ? `• ⏰ ${jam}` : ''}</span>
                                     ${durasiLabel ? `<span class="inline-flex items-center gap-1 font-bold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.2 rounded text-[9px]">⏱️ ${durasiLabel}</span>` : ''}
-                                    ${ukuranLabel ? `<span class="inline-flex items-center gap-1 font-bold text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded text-[9px]">💾 ${ukuranLabel}</span>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -1097,7 +1135,7 @@
                     <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
                         ${hasRekaman 
                             ? `
-                                <button onclick="putarVideoModal('${(s.topik || `Sesi ${noSesi}`).replace(/'/g, "\\'")}', '${s.link_rekaman}', '${tgl}', '${durasiLabel}', '${ukuranLabel}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white transition-colors shadow-2xs">
+                                <button onclick="putarVideoModal('${(s.topik || `Sesi ${noSesi}`).replace(/'/g, "\\'")}', '${s.link_rekaman}', '${tgl}', '${durasiLabel}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white transition-colors shadow-2xs">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     <span>Putar Video</span>
                                 </button>
@@ -1144,16 +1182,12 @@
                 const parts = [];
                 if (tanggal) parts.push(`📅 ${tanggal}`);
                 if (durasi) parts.push(`⏱️ Durasi: ${durasi}`);
-                if (ukuran) parts.push(`💾 Ukuran: ${ukuran}`);
                 metaEl.textContent = parts.join(' • ') || 'Rekaman Video';
             }
 
             if (durasiBadge) {
                 if (durasi) {
                     durasiBadge.textContent = `⏱️ ${durasi}`;
-                    durasiBadge.classList.remove('hidden');
-                } else if (ukuran) {
-                    durasiBadge.textContent = `💾 ${ukuran}`;
                     durasiBadge.classList.remove('hidden');
                 } else {
                     durasiBadge.classList.add('hidden');
