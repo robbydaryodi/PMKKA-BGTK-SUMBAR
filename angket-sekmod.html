@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angket Monev Sekolah Model (F1 Guru & F2 Murid) – BGTK Sumbar 2026</title>
+    <meta name="description" content="Angket Monitoring dan Evaluasi Sekolah Model (Bagian F1 Guru/Pendidik & F2 Murid) Implementasi PM & KKA BGTK Provinsi Sumatera Barat Tahun 2026.">
+    <link rel="icon" type="image/jpeg" href="./favicon.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { primary: '#4f46e5' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%); min-height: 100vh; }
+        .scale-btn input:checked + span {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+    </style>
+
+    <!-- Firebase v10+ Compat CDN -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body class="text-slate-800 antialiased font-sans pb-16">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="./logo.png" alt="Logo BGTK" class="h-9 sm:h-10 w-auto object-contain">
+                <div class="border-l-2 border-slate-200 pl-3">
+                    <span class="font-black text-slate-900 text-sm block leading-none">BGTK Prov. Sumatera Barat</span>
+                    <span class="text-[11px] text-indigo-600 font-bold mt-0.5 block">Angket Monev Sekolah Model 2026</span>
+                </div>
+            </a>
+            <div class="flex items-center gap-2">
+                <a href="monev-sekmod.html" class="text-xs font-bold text-slate-600 hover:text-indigo-700 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 transition">
+                    Portal Monev Tim
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-6 space-y-5">
+        <!-- HEADER CARD -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">Lampiran 4 • Bagian F</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Bisa Diubah Setelah Diisi</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-black text-slate-900">Angket Monitoring &amp; Evaluasi Sekolah Model 2026</h1>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Implementasi Pembelajaran Mendalam (PM) serta Koding dan Kecerdasan Artifisial (KKA).
+                Skala penilaian: <strong>1 = Tidak pernah</strong>, <strong>2 = Kadang-kadang</strong>, <strong>3 = Sering</strong>, <strong>4 = Selalu</strong>.
+            </p>
+
+            <!-- Mode Tabs -->
+            <div class="mt-4 flex gap-2 border-t border-slate-100 pt-4">
+                <button type="button" id="tabIsiBaru" onclick="setMode('isi')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
+                    📝 Isi / Ubah Angket
+                </button>
+                <button type="button" id="tabCariEdit" onclick="setMode('cari')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    ✏️ Cari Isian Saya untuk Diubah
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL CARI ISIAN UNTUK DIUBAH -->
+        <div id="panelCariEdit" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <div>
+                <h2 class="text-sm font-black text-slate-900">Cari Isian Sebelumnya untuk Diubah</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Pilih Sekolah Model Anda lalu ketik nama untuk menemukan dan mengubah jawaban yang sudah dikirim.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Model</label>
+                    <select id="cariSekolah" onchange="muatDaftarResponden()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cari Nama Responden</label>
+                    <input type="text" id="cariNama" oninput="renderDaftarResponden()" placeholder="Ketik nama Anda..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+            </div>
+            <div id="listRespondenContainer" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+                <div class="p-4 text-center text-xs text-slate-400">Pilih Sekolah Model terlebih dahulu.</div>
+            </div>
+        </div>
+
+        <!-- FORM ANGKET -->
+        <form id="formAngket" onsubmit="simpanAngket(event)" class="space-y-5">
+            <!-- BANNER MODE EDIT -->
+            <div id="bannerEditMode" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="text-xs text-amber-900">
+                    <strong class="block font-black">✏️ Mode Ubah Isian Aktif</strong>
+                    <span id="bannerEditInfo">Anda sedang mengubah jawaban yang sudah tersimpan.</span>
+                </div>
+                <button type="button" onclick="batalEditMode()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-800 text-xs font-bold hover:bg-amber-100 shrink-0">
+                    Batal / Isi Baru
+                </button>
+            </div>
+
+            <!-- IDENTITAS RESPONDEN -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+                <h2 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">1. Identitas Responden</h2>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Sekolah Model <span class="text-rose-500">*</span></label>
+                    <select id="selectSekolah" required onchange="onSekolahChange()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></select>
+                </div>
+
+                <div id="alertPaudSlb" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                    <strong>Catatan KAK (Bagian F):</strong> Untuk jenjang <strong>PAUD dan SLB</strong>, Angket Murid (F2) diganti dengan observasi. Angket Guru/Pendidik (F1) tetap diisi.
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Angket / Peran <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="peran" value="guru" checked onchange="renderPertanyaan()" class="peer sr-only">
+                            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 text-center transition">
+                                <div class="text-base">👩‍🏫</div>
+                                <div class="text-xs font-black text-slate-900 mt-0.5">F1. Guru / Pendidik</div>
+                                <div class="text-[10px] text-slate-500">8 pernyataan + 2 isian</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="peran" value="murid" onchange="renderPertanyaan()" class="peer sr-only">
+                            <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/70 text-center transition">
+                                <div class="text-base">🎒</div>
+                                <div class="text-xs font-black text-slate-900 mt-0.5">F2. Murid</div>
+                                <div class="text-[10px] text-slate-500">8 pernyataan singkat</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                        <input type="text" id="inputNama" required placeholder="Masukkan nama lengkap" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                    <div>
+                        <label id="labelKelasMapel" class="block text-xs font-bold text-slate-700 mb-1">Mata Pelajaran / Kelas Diampu</label>
+                        <input type="text" id="inputKelasMapel" placeholder="Contoh: Guru Kelas 4 / Matematika" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERTANYAAN SKALA 1-4 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+                <div class="border-b border-slate-100 pb-2">
+                    <h2 id="judulSectionPertanyaan" class="text-sm font-black text-slate-900">2. Pernyataan Angket F1 (Guru/Pendidik)</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Pilih salah satu angka: <strong>1</strong> Tidak pernah • <strong>2</strong> Kadang-kadang • <strong>3</strong> Sering • <strong>4</strong> Selalu</p>
+                </div>
+
+                <div id="containerPertanyaan" class="space-y-3.5"></div>
+
+                <!-- ISIAN TERBUKA KHUSUS GURU (F1) -->
+                <div id="sectionIsianTerbukaGuru" class="pt-4 border-t border-slate-100 space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Praktik terbaik saya</label>
+                        <textarea id="inputPraktikTerbaik" rows="2" placeholder="Ceritakan singkat praktik baik PM/KKA yang paling berhasil Anda terapkan..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Bantuan yang saya perlukan</label>
+                        <textarea id="inputBantuanDiperlukan" rows="2" placeholder="Dukungan atau pendampingan apa yang masih Anda butuhkan?" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBMIT BAR -->
+            <div class="flex items-center justify-end gap-3">
+                <button type="submit" id="btnSubmit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-black shadow-sm transition flex items-center justify-center gap-2">
+                    <span id="btnSubmitText">💾 Kirim Jawaban Angket</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- SUKSES CARD -->
+        <div id="cardSukses" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl">✅</div>
+            <h2 class="text-base font-black text-emerald-900">Terima Kasih! Jawaban Berhasil Disimpan</h2>
+            <p id="suksesDetail" class="text-xs text-emerald-800 max-w-md mx-auto"></p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <button type="button" onclick="ubahIsianTerakhir()" class="px-4 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 transition">
+                    ✏️ Ubah Jawaban Saya
+                </button>
+                <button type="button" onclick="resetUntukRespondenLain()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    + Isi untuk Responden Lain
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCAMKzhVnGGUxdVKAWeoPXYTAZvPSq6yKY",
+            authDomain: "sekolah-model-2026.firebaseapp.com",
+            databaseURL: "https://sekolah-model-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "sekolah-model-2026",
+            storageBucket: "sekolah-model-2026.firebasestorage.app",
+            messagingSenderId: "1014570073770",
+            appId: "1:1014570073770:web:770e7e6cef2a52a3825ad3"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const PERNYATAAN_GURU = [
+            "Saya memakai hasil asesmen awal saat merancang pembelajaran",
+            "Saya merancang pengalaman memahami, mengaplikasi, dan merefleksi",
+            "Saya memberi umpan balik yang membantu murid memperbaiki karya",
+            "Saya mengikuti komunitas belajar di sekolah",
+            "Saya mencoba, merefleksikan, dan memperbaiki strategi mengajar",
+            "Saya memanfaatkan teknologi digital secara bertanggung jawab",
+            "Kepala Sekolah memberi umpan balik dari supervisi",
+            "Sekolah menyediakan waktu dan dukungan untuk berinovasi"
+        ];
+
+        const PERNYATAAN_MURID = [
+            "Saya tahu apa yang akan saya pelajari",
+            "Pelajaran berhubungan dengan kehidupan saya",
+            "Saya boleh bertanya dan berpendapat tanpa takut",
+            "Saya bekerja sama dengan teman",
+            "Saya boleh memilih cara mengerjakan tugas",
+            "Guru memberi tahu cara memperbaiki pekerjaan saya",
+            "Saya senang dan bersemangat belajar",
+            "Saya merasa aman di sekolah"
+        ];
+
+        const LABEL_SKALA = {
+            1: "Tidak pernah",
+            2: "Kadang-kadang",
+            3: "Sering",
+            4: "Selalu"
+        };
+
+        let gSekolahList = [];
+        let gEditingId = null;
+        let gEditingNpsn = null;
+        let gLastSaved = null;
+        let gRespondenCache = [];
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        async function initApp() {
+            try {
+                if (firebase.auth && !firebase.auth().currentUser) {
+                    await firebase.auth().signInAnonymously();
+                }
+            } catch (e) {
+                console.warn("Auth warning:", e);
+            }
+
+            try {
+                const res = await fetch('./data_status_sekolah_model.json');
+                const data = await res.json();
+                gSekolahList = Object.values(data).sort((a, b) => {
+                    const cmpKab = (a.kab_kota || '').localeCompare(b.kab_kota || '');
+                    return cmpKab !== 0 ? cmpKab : (a.nama_sekolah || '').localeCompare(b.nama_sekolah || '');
+                });
+            } catch (e) {
+                console.error("Gagal memuat daftar 25 Sekolah Model:", e);
+            }
+
+            const optionsHtml = '<option value="">-- Pilih Sekolah Model (25 Satuan Pendidikan) --</option>' +
+                gSekolahList.map(s => `<option value="${s.npsn}">${escapeHtml(s.kab_kota)} — ${escapeHtml(s.nama_sekolah)} (${escapeHtml(s.jenjang)})</option>`).join('');
+            document.getElementById('selectSekolah').innerHTML = optionsHtml;
+            document.getElementById('cariSekolah').innerHTML = optionsHtml;
+
+            // Support query params ?npsn=...&peran=guru|murid
+            const params = new URLSearchParams(window.location.search);
+            const qNpsn = params.get('npsn');
+            const qPeran = params.get('peran');
+            if (qNpsn && gSekolahList.some(s => s.npsn === qNpsn)) {
+                document.getElementById('selectSekolah').value = qNpsn;
+                document.getElementById('cariSekolah').value = qNpsn;
+            }
+            if (qPeran === 'murid' || qPeran === 'guru') {
+                const radio = document.querySelector(`input[name="peran"][value="${qPeran}"]`);
+                if (radio) radio.checked = true;
+            }
+
+            onSekolahChange();
+            renderPertanyaan();
+        }
+
+        function setMode(mode) {
+            const isIsi = mode === 'isi';
+            document.getElementById('formAngket').classList.toggle('hidden', !isIsi);
+            document.getElementById('cardSukses').classList.add('hidden');
+            document.getElementById('panelCariEdit').classList.toggle('hidden', isIsi);
+
+            document.getElementById('tabIsiBaru').className = isIsi
+                ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition'
+                : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            document.getElementById('tabCariEdit').className = !isIsi
+                ? 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition'
+                : 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+            if (!isIsi && document.getElementById('cariSekolah').value) {
+                muatDaftarResponden();
+            }
+        }
+
+        function onSekolahChange() {
+            const npsn = document.getElementById('selectSekolah').value;
+            const s = gSekolahList.find(x => x.npsn === npsn);
+            const isPaudSlb = s && (s.jenjang === 'PAUD' || s.jenjang === 'SLB');
+            document.getElementById('alertPaudSlb').classList.toggle('hidden', !isPaudSlb);
+        }
+
+        function getSelectedPeran() {
+            return document.querySelector('input[name="peran"]:checked')?.value || 'guru';
+        }
+
+        function renderPertanyaan(existingScores = {}) {
+            const peran = getSelectedPeran();
+            const list = peran === 'guru' ? PERNYATAAN_GURU : PERNYATAAN_MURID;
+            document.getElementById('judulSectionPertanyaan').textContent = peran === 'guru'
+                ? '2. Pernyataan Angket F1 (Guru / Pendidik)'
+                : '2. Pernyataan Angket F2 (Murid)';
+            document.getElementById('labelKelasMapel').textContent = peran === 'guru'
+                ? 'Mata Pelajaran / Kelas Diampu'
+                : 'Kelas';
+            document.getElementById('inputKelasMapel').placeholder = peran === 'guru'
+                ? 'Contoh: Guru Kelas 4 / Matematika'
+                : 'Contoh: Kelas 5A / VIII-2';
+            document.getElementById('sectionIsianTerbukaGuru').classList.toggle('hidden', peran !== 'guru');
+
+            const container = document.getElementById('containerPertanyaan');
+            container.innerHTML = list.map((teks, i) => {
+                const no = i + 1;
+                const val = existingScores[`p${no}`] || '';
+                return `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 font-black text-xs flex items-center justify-center shrink-0">${no}</span>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(teks)}</p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pl-0 sm:pl-8">
+                        ${[1, 2, 3, 4].map(n => `
+                            <label class="scale-btn cursor-pointer">
+                                <input type="radio" name="p${no}" value="${n}" ${String(val) === String(n) ? 'checked' : ''} required class="sr-only">
+                                <span class="block text-center py-2 px-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700 hover:border-indigo-400 transition">
+                                    ${n} • ${LABEL_SKALA[n]}
+                                </span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        async function simpanAngket(ev) {
+            ev.preventDefault();
+            const npsn = document.getElementById('selectSekolah').value;
+            if (!npsn) {
+                alert('Silakan pilih Sekolah Model terlebih dahulu.');
+                return;
+            }
+            const sekolah = gSekolahList.find(s => s.npsn === npsn) || {};
+            const peran = getSelectedPeran();
+            const nama = document.getElementById('inputNama').value.trim();
+            const kelasMapel = document.getElementById('inputKelasMapel').value.trim();
+
+            const skor = {};
+            let total = 0;
+            for (let i = 1; i <= 8; i++) {
+                const v = Number(document.querySelector(`input[name="p${i}"]:checked`)?.value || 0);
+                if (!v) {
+                    alert(`Mohon lengkapi pernyataan nomor ${i}.`);
+                    return;
+                }
+                skor[`p${i}`] = v;
+                total += v;
+            }
+
+            const nowIso = new Date().toISOString();
+            const payload = {
+                npsn,
+                nama_sekolah: sekolah.nama_sekolah || npsn,
+                peran,
+                nama,
+                kelas_mapel: kelasMapel,
+                skor,
+                rata_rata: Number((total / 8).toFixed(2)),
+                praktik_terbaik: peran === 'guru' ? document.getElementById('inputPraktikTerbaik').value.trim() : '',
+                bantuan_diperlukan: peran === 'guru' ? document.getElementById('inputBantuanDiperlukan').value.trim() : '',
+                updated_at: nowIso
+            };
+
+            const btn = document.getElementById('btnSubmit');
+            const btnTxt = document.getElementById('btnSubmitText');
+            btn.disabled = true;
+            btnTxt.textContent = '⏳ Menyimpan...';
+
+            try {
+                if (firebase.auth && !firebase.auth().currentUser) {
+                    await firebase.auth().signInAnonymously();
+                }
+
+                let respId = gEditingId;
+                // Jika berpindah sekolah saat edit, hapus di sekolah lama
+                if (gEditingId && gEditingNpsn && gEditingNpsn !== npsn) {
+                    await db.ref(`jadwal_kunjungan/${gEditingNpsn}/angket_monev_2026/${gEditingId}`).remove();
+                }
+                if (!respId) {
+                    payload.created_at = nowIso;
+                    const newRef = db.ref(`jadwal_kunjungan/${npsn}/angket_monev_2026`).push();
+                    respId = newRef.key;
+                    await newRef.set(payload);
+                } else {
+                    await db.ref(`jadwal_kunjungan/${npsn}/angket_monev_2026/${respId}`).update(payload);
+                }
+
+                gLastSaved = { id: respId, npsn, ...payload };
+                gEditingId = null;
+                gEditingNpsn = null;
+                document.getElementById('bannerEditMode').classList.add('hidden');
+                document.getElementById('formAngket').classList.add('hidden');
+                document.getElementById('cardSukses').classList.remove('hidden');
+                document.getElementById('suksesDetail').textContent =
+                    `Angket ${peran === 'guru' ? 'F1 (Guru/Pendidik)' : 'F2 (Murid)'} atas nama ${nama} untuk ${sekolah.nama_sekolah || npsn} telah tersimpan (Rata-rata skor: ${payload.rata_rata} / 4.00). Anda tetap dapat mengubah jawaban ini kapan saja.`;
+            } catch (err) {
+                console.error(err);
+                alert('Gagal menyimpan jawaban: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btnTxt.textContent = '💾 Kirim Jawaban Angket';
+            }
+        }
+
+        function ubahIsianTerakhir() {
+            if (!gLastSaved) return;
+            muatKeFormEdit(gLastSaved);
+        }
+
+        function muatKeFormEdit(item) {
+            setMode('isi');
+            gEditingId = item.id;
+            gEditingNpsn = item.npsn;
+            document.getElementById('selectSekolah').value = item.npsn;
+            onSekolahChange();
+            const radio = document.querySelector(`input[name="peran"][value="${item.peran || 'guru'}"]`);
+            if (radio) radio.checked = true;
+            document.getElementById('inputNama').value = item.nama || '';
+            document.getElementById('inputKelasMapel').value = item.kelas_mapel || '';
+            renderPertanyaan(item.skor || {});
+            document.getElementById('inputPraktikTerbaik').value = item.praktik_terbaik || '';
+            document.getElementById('inputBantuanDiperlukan').value = item.bantuan_diperlukan || '';
+            document.getElementById('bannerEditMode').classList.remove('hidden');
+            document.getElementById('bannerEditInfo').textContent = `Mengubah jawaban a.n. ${item.nama} (${item.peran === 'guru' ? 'F1 Guru' : 'F2 Murid'}).`;
+            document.getElementById('btnSubmitText').textContent = '💾 Simpan Perubahan Jawaban';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function batalEditMode() {
+            gEditingId = null;
+            gEditingNpsn = null;
+            document.getElementById('bannerEditMode').classList.add('hidden');
+            document.getElementById('btnSubmitText').textContent = '💾 Kirim Jawaban Angket';
+            resetUntukRespondenLain();
+        }
+
+        function resetUntukRespondenLain() {
+            const currentSekolah = document.getElementById('selectSekolah').value;
+            const currentPeran = getSelectedPeran();
+            document.getElementById('formAngket').reset();
+            document.getElementById('selectSekolah').value = currentSekolah;
+            const radio = document.querySelector(`input[name="peran"][value="${currentPeran}"]`);
+            if (radio) radio.checked = true;
+            renderPertanyaan({});
+            document.getElementById('cardSukses').classList.add('hidden');
+            document.getElementById('formAngket').classList.remove('hidden');
+        }
+
+        async function muatDaftarResponden() {
+            const npsn = document.getElementById('cariSekolah').value;
+            const container = document.getElementById('listRespondenContainer');
+            if (!npsn) {
+                container.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">Pilih Sekolah Model terlebih dahulu.</div>';
+                return;
+            }
+            container.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">Memuat data responden...</div>';
+            try {
+                const snap = await db.ref(`jadwal_kunjungan/${npsn}/angket_monev_2026`).once('value');
+                const val = snap.val() || {};
+                gRespondenCache = Object.entries(val).map(([id, item]) => ({ id, npsn, ...item }))
+                    .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+                renderDaftarResponden();
+            } catch (e) {
+                container.innerHTML = `<div class="p-4 text-center text-xs text-rose-600">Gagal memuat: ${escapeHtml(e.message)}</div>`;
+            }
+        }
+
+        function renderDaftarResponden() {
+            const q = (document.getElementById('cariNama').value || '').toLowerCase().trim();
+            const container = document.getElementById('listRespondenContainer');
+            const filtered = gRespondenCache.filter(r => !q || (r.nama || '').toLowerCase().includes(q));
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">Belum ada isian yang cocok.</div>';
+                return;
+            }
+            container.innerHTML = filtered.map((r, idx) => `
+                <div class="p-3 bg-white flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(r.nama)}</div>
+                        <div class="text-[11px] text-slate-500">
+                            ${r.peran === 'guru' ? '👩‍🏫 F1 Guru' : '🎒 F2 Murid'} ${r.kelas_mapel ? '• ' + escapeHtml(r.kelas_mapel) : ''} • Skor: <strong>${r.rata_rata || '-'}</strong>
+                        </div>
+                    </div>
+                    <button type="button" onclick="pilihEditResponden(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold shrink-0">
+                        ✏️ Ubah
+                    </button>
+                </div>
+            `).join('');
+            window._filteredResponden = filtered;
+        }
+
+        function pilihEditResponden(idx) {
+            const item = (window._filteredResponden || [])[idx];
+            if (item) muatKeFormEdit(item);
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
