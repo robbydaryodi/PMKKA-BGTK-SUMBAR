@@ -29,7 +29,8 @@
             body { background: #ffffff !important; }
             .no-print { display: none !important; }
             .print-only { display: block !important; }
-            .tab-panel { display: block !important; break-inside: avoid; margin-bottom: 16px; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+            .tab-panel { display: block !important; margin-bottom: 16px; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+            textarea { overflow: hidden !important; resize: none !important; }
         }
     </style>
 
@@ -577,9 +578,10 @@
 
         function kategoriSkor(avg) {
             if (avg === null || isNaN(avg)) return '-';
-            if (avg <= 1.75) return 'Pra Berkembang';
-            if (avg <= 2.50) return 'Berkembang';
-            if (avg <= 3.25) return 'Maju';
+            const r = Number(avg.toFixed(2));
+            if (r <= 1.75) return 'Pra Berkembang';
+            if (r <= 2.50) return 'Berkembang';
+            if (r <= 3.25) return 'Maju';
             return 'Unggul';
         }
 
@@ -830,6 +832,7 @@
                 aspek.items.forEach(it => {
                     const av = document.getElementById(`c_awal_${it.no}`)?.value || '';
                     const kv = document.getElementById(`c_kini_${it.no}`)?.value || '';
+                    if (kv === 'TB' || av === 'TB') return; // Indikator TB tidak ikut dihitung (Aturan B.4)
                     if (['1','2','3','4'].includes(av)) { aSum += Number(av); aCnt++; totalAwalSum += Number(av); totalAwalCnt++; }
                     if (['1','2','3','4'].includes(kv)) {
                         const n = Number(kv);
@@ -894,13 +897,27 @@
             try {
                 const snap = await db.ref(`jadwal_kunjungan/${gCurrentNpsn}/angket_monev_2026`).once('value');
                 const val = snap.val() || {};
-                const list = Object.values(val);
-                const gurus = list.filter(x => x.peran === 'guru');
-                const murids = list.filter(x => x.peran === 'murid');
+                const entries = Object.entries(val).map(([id, item]) => ({ id, ...item }))
+                    .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+                const gurus = entries.filter(x => x.peran === 'guru');
+                const murids = entries.filter(x => x.peran === 'murid');
                 const avg = arr => arr.length ? (arr.reduce((s, x) => s + Number(x.rata_rata || 0), 0) / arr.length).toFixed(2) : '-';
 
                 const praktikBaik = gurus.filter(g => g.praktik_terbaik).map(g => `<li><strong>${escapeHtml(g.nama)}:</strong> ${escapeHtml(g.praktik_terbaik)}</li>`).join('');
                 const bantuan = gurus.filter(g => g.bantuan_diperlukan).map(g => `<li><strong>${escapeHtml(g.nama)}:</strong> ${escapeHtml(g.bantuan_diperlukan)}</li>`).join('');
+
+                window._angketEntries = entries;
+                const detailRows = entries.map((r, idx) => `
+                    <div class="py-2 px-3 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <span class="font-bold text-slate-800">${escapeHtml(r.nama)}</span>
+                            <span class="text-slate-500"> • ${r.peran === 'guru' ? 'F1 Guru' : 'F2 Murid'}${r.kelas_mapel ? ' (' + escapeHtml(r.kelas_mapel) + ')' : ''} • Skor: <strong>${r.rata_rata ?? '-'}</strong></span>
+                        </div>
+                        <button type="button" onclick="hapusRespondenAngket(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0">
+                            Hapus
+                        </button>
+                    </div>
+                `).join('');
 
                 box.innerHTML = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -915,11 +932,39 @@
                     </div>
                     ${praktikBaik ? `<div class="mt-2"><strong class="text-slate-800">Praktik Terbaik Guru:</strong><ul class="list-disc pl-5 mt-1 space-y-0.5">${praktikBaik}</ul></div>` : ''}
                     ${bantuan ? `<div class="mt-2"><strong class="text-slate-800">Bantuan yang Diperlukan Guru:</strong><ul class="list-disc pl-5 mt-1 space-y-0.5">${bantuan}</ul></div>` : ''}
+                    ${entries.length ? `
+                        <details class="mt-3 border border-slate-200 rounded-xl bg-slate-50/70 overflow-hidden no-print">
+                            <summary class="px-3 py-2 cursor-pointer text-xs font-bold text-slate-700 hover:bg-slate-100">
+                                📋 Lihat / Kelola Daftar Responden (${entries.length} isian)
+                            </summary>
+                            <div class="divide-y divide-slate-200 bg-white">${detailRows}</div>
+                        </details>
+                    ` : ''}
                 `;
             } catch (e) {
                 box.innerHTML = `<span class="text-rose-600">Gagal memuat angket: ${escapeHtml(e.message)}</span>`;
             }
         }
+
+        async function hapusRespondenAngket(idx) {
+            const item = (window._angketEntries || [])[idx];
+            if (!item || !gCurrentNpsn) return;
+            if (!confirm(`Hapus isian angket atas nama "${item.nama}" (${item.peran === 'guru' ? 'F1 Guru' : 'F2 Murid'})?`)) return;
+            try {
+                await db.ref(`jadwal_kunjungan/${gCurrentNpsn}/angket_monev_2026/${item.id}`).remove();
+                showToast('Isian angket dihapus.');
+                await muatRekapAngket();
+            } catch (e) {
+                alert('Gagal menghapus: ' + e.message);
+            }
+        }
+
+        window.addEventListener('beforeprint', () => {
+            document.querySelectorAll('textarea').forEach(ta => {
+                ta.style.height = 'auto';
+                ta.style.height = (ta.scrollHeight + 6) + 'px';
+            });
+        });
 
         function salinLinkAngket(peran) {
             if (!gCurrentNpsn) return;
