@@ -1036,9 +1036,15 @@
             const kkaSkor = sekolah.kka ? `${sekolah.kka.skor} (${sekolah.kka.kategori})` : '-';
             document.getElementById('baselineText').innerHTML =
                 `<strong>Referensi Asesmen Awal:</strong> PM = <strong>${pmSkor}</strong> • KKA = <strong>${kkaSkor}</strong> • Status KKA: <strong>${escapeHtml(sekolah.status_pelaksana_kka || '-')}</strong>`;
+            document.getElementById('statusSimpanLabel').textContent = '⏳ Memuat data sekolah...';
+            document.getElementById('statusSimpanMeta').textContent = 'Menghubungkan ke server Firebase...';
 
             try {
-                const snap = await db.ref(`jadwal_kunjungan/${npsn}/monev_diseminasi_2026`).once('value');
+                if (window.gAuthReady) await window.gAuthReady;
+                const [snap] = await Promise.all([
+                    db.ref(`jadwal_kunjungan/${npsn}/monev_diseminasi_2026`).once('value'),
+                    muatRekapAngket()
+                ]);
                 const saved = snap.val();
                 if (saved) {
                     const a = saved.identitas || {};
@@ -1105,7 +1111,6 @@
             }
 
             hitungRekapH();
-            muatRekapAngket();
         }
 
         async function simpanMonev() {
@@ -1206,11 +1211,10 @@
             renderDokumenG();
             renderNarasiH();
 
-            try {
-                if (firebase.auth && !firebase.auth().currentUser) {
-                    await firebase.auth().signInAnonymously();
-                }
-            } catch (e) { console.warn(e); }
+            // Jalankan auth Firebase di latar belakang agar tidak memblokir loading dropdown sekolah di HP
+            window.gAuthReady = (firebase.auth && !firebase.auth().currentUser)
+                ? firebase.auth().signInAnonymously().catch(e => console.warn('Auth bg:', e))
+                : Promise.resolve();
 
             try {
                 const res = await fetch('./data_status_sekolah_model.json');

@@ -260,12 +260,9 @@
         }
 
         async function initApp() {
-            try {
-                if (firebase.auth && !firebase.auth().currentUser) {
-                    await firebase.auth().signInAnonymously();
-                }
-            } catch (e) {
-                console.warn("Auth warning:", e);
+            // Jalankan auth Firebase di latar belakang agar form & dropdown langsung muncul di HP
+            if (firebase.auth && !firebase.auth().currentUser) {
+                firebase.auth().signInAnonymously().catch(e => console.warn("Auth warning:", e));
             }
 
             try {
