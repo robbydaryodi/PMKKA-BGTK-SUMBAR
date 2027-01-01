@@ -32,6 +32,24 @@
             .tab-panel { display: block !important; margin-bottom: 16px; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
             textarea { overflow: hidden !important; resize: none !important; }
         }
+    
+        /* Mobile-first readability & 44px touch targets */
+        input[type="text"], input[type="password"], input[type="date"], select, textarea {
+            font-size: 16px !important;
+            line-height: 1.45 !important;
+            min-height: 44px;
+        }
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+        }
+        @media (min-width: 640px) {
+            input[type="text"], input[type="password"], input[type="date"], select, textarea {
+                font-size: 14px !important;
+                min-height: 38px;
+            }
+        }
+    
     </style>
 
     <!-- Firebase v10+ Compat CDN -->
@@ -47,37 +65,37 @@
             <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
                 <img src="./logo.png" alt="Logo BGTK" class="h-10 w-auto">
                 <div>
-                    <h2 class="text-sm font-black text-slate-900">Portal Monev Sekolah Model 2026</h2>
-                    <p class="text-[11px] text-slate-500">BGTK Provinsi Sumatera Barat • Lampiran 4</p>
+                    <h2 class="text-base font-black text-slate-900">Portal Monev Sekolah Model 2026</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">BGTK Provinsi Sumatera Barat • Lampiran 4</p>
                 </div>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
+            <p class="text-sm text-slate-600 leading-relaxed">
                 Masukkan <strong>PIN Akses Tim Monev</strong> serta nama &amp; peran Anda untuk mengisi atau mengubah data Monitoring &amp; Evaluasi Sekolah Model.
             </p>
             <form onsubmit="submitPinGate(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Pengisi <span class="text-rose-500">*</span></label>
-                    <input type="text" id="gateNama" required placeholder="Contoh: Irawati, S.Pd., M.Pd." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap Pengisi <span class="text-rose-500">*</span></label>
+                    <input type="text" id="gateNama" required placeholder="Contoh: Irawati, S.Pd., M.Pd." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Peran dalam Kegiatan <span class="text-rose-500">*</span></label>
-                    <select id="gatePeran" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    <label class="block text-sm font-bold text-slate-700 mb-1">Peran dalam Kegiatan <span class="text-rose-500">*</span></label>
+                    <select id="gatePeran" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                         <option value="Fasilitator">Fasilitator Pendamping (Isi C, D, G &amp; H)</option>
                         <option value="Admin">Admin Pendamping (Kelola Data, Angket F &amp; Laporan)</option>
                         <option value="Dinas/Cabang Dinas">Perwakilan Dinas / Cabang Dinas (Wawancara E &amp; Verifikasi)</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">PIN Akses Tim Monev <span class="text-rose-500">*</span></label>
-                    <input type="password" id="gatePin" required placeholder="Masukkan PIN (default: MONEV2026)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    <label class="block text-sm font-bold text-slate-700 mb-1">PIN Akses Tim Monev <span class="text-rose-500">*</span></label>
+                    <input type="password" id="gatePin" required placeholder="Masukkan PIN (default: MONEV2026)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
                 </div>
-                <p id="gateError" class="hidden text-xs font-bold text-rose-600"></p>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-sm transition">
+                <p id="gateError" class="hidden text-sm font-bold text-rose-600"></p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-base font-black shadow-sm transition">
                     🔓 Masuk ke Instrumen Monev
                 </button>
             </form>
             <div class="pt-2 border-t border-slate-100 text-center">
-                <a href="angket-sekmod.html" class="text-xs font-bold text-indigo-600 hover:underline">
+                <a href="angket-sekmod.html" class="text-sm font-bold text-indigo-600 hover:underline">
                     Guru / Murid ingin mengisi Angket F1/F2? Klik di sini (tanpa PIN) →
                 </a>
             </div>
@@ -89,13 +107,13 @@
         <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-slate-200">
             <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div>
-                    <h3 class="text-sm font-black text-slate-900">Rubrik Penentu Skor per Dimensi (Lampiran 4 – Hal. 10)</h3>
-                    <p class="text-[11px] text-slate-500">Acuan penetapan skor 1 (Pra Berkembang) s.d. 4 (Unggul) • Tanpa bukti, skor maksimal 1.</p>
+                    <h3 class="text-base font-black text-slate-900">Rubrik Penentu Skor per Dimensi (Lampiran 4 – Hal. 10)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">Acuan penetapan skor 1 (Pra Berkembang) s.d. 4 (Unggul) • Tanpa bukti, skor maksimal 1.</p>
                 </div>
                 <button onclick="document.getElementById('modalRubrik').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-slate-200 text-slate-600">✕</button>
             </div>
             <div class="p-4 overflow-auto">
-                <table class="w-full text-xs border-collapse border border-slate-200">
+                <table class="w-full text-sm border-collapse border border-slate-200">
                     <thead class="bg-indigo-50 text-indigo-950">
                         <tr>
                             <th class="border border-slate-200 p-2 text-left">Dimensi</th>
@@ -118,17 +136,17 @@
                 <img src="./logo.png" alt="Logo BGTK" class="h-9 sm:h-10 w-auto object-contain shrink-0">
                 <div class="border-l-2 border-slate-200 pl-3 min-w-0">
                     <span class="font-black text-slate-900 text-xs sm:text-sm block truncate">Monev Sekolah Model 2026</span>
-                    <span id="navUserInfo" class="text-[10px] text-indigo-600 font-bold block truncate">BGTK Provinsi Sumatera Barat</span>
+                    <span id="navUserInfo" class="text-sm text-indigo-600 font-bold block truncate">BGTK Provinsi Sumatera Barat</span>
                 </div>
             </a>
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="simpanMonev()" id="btnSimpanTop" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition">
-                    💾 Simpan Perubahan
+                <button type="button" onclick="simpanMonev()" id="btnSimpanTop" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-black shadow-xs transition">
+                    💾 <span class="hidden sm:inline">Simpan Perubahan</span><span class="sm:hidden">Simpan</span>
                 </button>
-                <button type="button" onclick="document.getElementById('modalRubrik').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+                <button type="button" onclick="document.getElementById('modalRubrik').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-bold transition">
                     📖 Rubrik
                 </button>
-                <button type="button" onclick="keluarPinGate()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Ganti Pengisi">
+                <button type="button" onclick="keluarPinGate()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition" title="Ganti Pengisi">
                     👤
                 </button>
             </div>
@@ -140,21 +158,21 @@
         <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 no-print">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
                 <div class="flex-1">
-                    <label class="block text-xs font-black text-slate-800 mb-1.5">Pilih Sekolah Model (25 Satuan Pendidikan Sumbar)</label>
+                    <label class="block text-base font-black text-slate-800 mb-1.5">Pilih Sekolah Model (25 Satuan Pendidikan Sumbar)</label>
                     <select id="selectSekolahMonev" onchange="muatDataSekolah()" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></select>
                 </div>
-                <div id="statusSimpanBox" class="hidden text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-600">
+                <div id="statusSimpanBox" class="hidden text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-600">
                     <div id="statusSimpanLabel" class="font-bold text-slate-800">Belum ada data tersimpan</div>
-                    <div id="statusSimpanMeta" class="text-[11px] text-slate-500">Pilih sekolah untuk mulai mengisi atau mengubah.</div>
+                    <div id="statusSimpanMeta" class="text-xs sm:text-sm text-slate-500">Pilih sekolah untuk mulai mengisi atau mengubah.</div>
                 </div>
             </div>
 
             <!-- BASELINE INFO BANNER -->
-            <div id="baselineBanner" class="hidden mt-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="baselineBanner" class="hidden mt-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div id="baselineText" class="text-indigo-950 font-medium"></div>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="salinLinkAngket('guru')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-bold hover:bg-indigo-100 text-[11px]">🔗 Link Angket F1 Guru</button>
-                    <button type="button" onclick="salinLinkAngket('murid')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-bold hover:bg-indigo-100 text-[11px]">🔗 Link Angket F2 Murid</button>
+                    <button type="button" onclick="salinLinkAngket('guru')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-bold hover:bg-indigo-100 text-xs sm:text-sm">🔗 Link Angket F1 Guru</button>
+                    <button type="button" onclick="salinLinkAngket('murid')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-bold hover:bg-indigo-100 text-xs sm:text-sm">🔗 Link Angket F2 Murid</button>
                 </div>
             </div>
         </section>
@@ -162,32 +180,32 @@
         <!-- EMPTY PROMPT -->
         <div id="emptyPrompt" class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2 no-print">
             <div class="text-3xl">🏫</div>
-            <h2 class="text-sm font-black text-slate-800">Pilih Sekolah Model di Atas</h2>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">Seluruh isian terakhir (Bagian A–H) dan hasil Angket F1/F2 dari sekolah yang dipilih akan dimuat otomatis dan dapat diubah kapan saja.</p>
+            <h2 class="text-base font-black text-slate-800">Pilih Sekolah Model di Atas</h2>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Seluruh isian terakhir (Bagian A–H) dan hasil Angket F1/F2 dari sekolah yang dipilih akan dimuat otomatis dan dapat diubah kapan saja.</p>
         </div>
 
         <!-- WORKSPACE MONEV (MUNCUL SETELAH PILIH SEKOLAH) -->
         <div id="workspaceMonev" class="hidden space-y-4">
             <!-- NAVIGASI TAB -->
-            <div class="flex flex-wrap gap-1.5 no-print">
-                <button type="button" onclick="setTab('A')" id="tabBtn_A" class="tab-active px-3 py-2 rounded-xl border text-xs font-bold transition">A. Identitas</button>
-                <button type="button" onclick="setTab('C')" id="tabBtn_C" class="tab-inactive px-3 py-2 rounded-xl border text-xs font-bold transition">C. 50 Indikator</button>
-                <button type="button" onclick="setTab('D')" id="tabBtn_D" class="tab-inactive px-3 py-2 rounded-xl border text-xs font-bold transition">D. Observasi (12)</button>
-                <button type="button" onclick="setTab('E')" id="tabBtn_E" class="tab-inactive px-3 py-2 rounded-xl border text-xs font-bold transition">E. Wawancara</button>
-                <button type="button" onclick="setTab('G')" id="tabBtn_G" class="tab-inactive px-3 py-2 rounded-xl border text-xs font-bold transition">G. 16 Dokumen</button>
-                <button type="button" onclick="setTab('H')" id="tabBtn_H" class="tab-inactive px-3 py-2 rounded-xl border text-xs font-bold transition">H. Rekap, Angket F &amp; Cetak</button>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 no-print">
+                <button type="button" onclick="setTab('A')" id="tabBtn_A" class="tab-active px-3 py-2 rounded-xl border text-sm font-bold transition">A. Identitas</button>
+                <button type="button" onclick="setTab('C')" id="tabBtn_C" class="tab-inactive px-3 py-2 rounded-xl border text-sm font-bold transition">C. 50 Indikator</button>
+                <button type="button" onclick="setTab('D')" id="tabBtn_D" class="tab-inactive px-3 py-2 rounded-xl border text-sm font-bold transition">D. Observasi (12)</button>
+                <button type="button" onclick="setTab('E')" id="tabBtn_E" class="tab-inactive px-3 py-2 rounded-xl border text-sm font-bold transition">E. Wawancara</button>
+                <button type="button" onclick="setTab('G')" id="tabBtn_G" class="tab-inactive px-3 py-2 rounded-xl border text-sm font-bold transition">G. 16 Dokumen</button>
+                <button type="button" onclick="setTab('H')" id="tabBtn_H" class="tab-inactive px-3 py-2 rounded-xl border text-sm font-bold transition">H. Rekap, Angket F &amp; Cetak</button>
             </div>
 
             <!-- PRINT HEADER (ONLY ON PRINT) -->
             <div class="hidden print-only border-b-2 border-slate-800 pb-3 mb-4 text-center">
                 <h1 class="text-base font-black uppercase">INSTRUMEN MONITORING DAN EVALUASI SEKOLAH MODEL</h1>
-                <p class="text-xs">Implementasi Pembelajaran Mendalam serta Koding dan Kecerdasan Artifisial • BGTK Provinsi Sumatera Barat Tahun 2026</p>
+                <p class="text-sm">Implementasi Pembelajaran Mendalam serta Koding dan Kecerdasan Artifisial • BGTK Provinsi Sumatera Barat Tahun 2026</p>
             </div>
 
             <!-- TAB A: IDENTITAS -->
             <section id="panel_A" class="tab-panel bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-                <h2 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">A. Identitas Sekolah Model &amp; Tim Monev</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs">
+                <h2 class="text-base font-black text-slate-900 border-b border-slate-100 pb-2">A. Identitas Sekolah Model &amp; Tim Monev</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-sm">
                     <div>
                         <label class="block font-bold text-slate-700 mb-1">Nama Sekolah Model / NPSN</label>
                         <input type="text" id="a_nama_npsn" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold bg-slate-50">
@@ -239,15 +257,15 @@
             <section id="panel_C" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div>
-                        <h2 class="text-sm font-black text-slate-900">C. Lembar Penilaian 50 Indikator (C1–C4)</h2>
-                        <p class="text-[11px] text-slate-500">Wajib isi Bukti/Catatan (tanpa bukti skor maks 1). Pilih <strong>TB</strong> jika indikator tidak berlaku agar tidak ikut dihitung.</p>
+                        <h2 class="text-base font-black text-slate-900">C. Lembar Penilaian 50 Indikator (C1–C4)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Wajib isi Bukti/Catatan (tanpa bukti skor maks 1). Pilih <strong>TB</strong> jika indikator tidak berlaku agar tidak ikut dihitung.</p>
                     </div>
                     <div class="flex items-center gap-1.5 no-print">
-                        <button type="button" onclick="filterAspekC('ALL')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">Semua (50)</button>
-                        <button type="button" onclick="filterAspekC('C1')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">C1 (15)</button>
-                        <button type="button" onclick="filterAspekC('C2')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">C2 (16)</button>
-                        <button type="button" onclick="filterAspekC('C3')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">C3 (11)</button>
-                        <button type="button" onclick="filterAspekC('C4')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">C4 (8)</button>
+                        <button type="button" onclick="filterAspekC('ALL')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold">Semua (50)</button>
+                        <button type="button" onclick="filterAspekC('C1')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">C1 (15)</button>
+                        <button type="button" onclick="filterAspekC('C2')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">C2 (16)</button>
+                        <button type="button" onclick="filterAspekC('C3')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">C3 (11)</button>
+                        <button type="button" onclick="filterAspekC('C4')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold">C4 (8)</button>
                     </div>
                 </div>
                 <div id="containerIndikatorC" class="space-y-6"></div>
@@ -257,10 +275,10 @@
             <section id="panel_D" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
-                        <h2 class="text-sm font-black text-slate-900">D. Lembar Observasi Pembelajaran (12 Aspek)</h2>
-                        <p class="text-[11px] text-slate-500">Amati minimal 2 kelas; klik tombol tambah jika mengamati lebih dari 2 kelas.</p>
+                        <h2 class="text-base font-black text-slate-900">D. Lembar Observasi Pembelajaran (12 Aspek)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Amati minimal 2 kelas; klik tombol tambah jika mengamati lebih dari 2 kelas.</p>
                     </div>
-                    <button type="button" onclick="tambahKelasObservasi()" class="no-print px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                    <button type="button" onclick="tambahKelasObservasi()" class="no-print px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
                         + Tambah Kelas
                     </button>
                 </div>
@@ -270,8 +288,8 @@
             <!-- TAB E: PEDOMAN WAWANCARA -->
             <section id="panel_E" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-5">
                 <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-sm font-black text-slate-900">E. Pedoman Wawancara (E1–E4)</h2>
-                    <p class="text-[11px] text-slate-500">Diisi oleh Perwakilan Dinas/Cabang Dinas bersama Fasilitator berdasarkan hasil wawancara &amp; bukti.</p>
+                    <h2 class="text-base font-black text-slate-900">E. Pedoman Wawancara (E1–E4)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Diisi oleh Perwakilan Dinas/Cabang Dinas bersama Fasilitator berdasarkan hasil wawancara &amp; bukti.</p>
                 </div>
                 <div id="containerWawancaraE" class="space-y-6"></div>
             </section>
@@ -279,8 +297,8 @@
             <!-- TAB G: DAFTAR PERIKSA DOKUMEN -->
             <section id="panel_G" class="tab-panel hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                 <div class="border-b border-slate-100 pb-3">
-                    <h2 class="text-sm font-black text-slate-900">G. Daftar Periksa 16 Dokumen</h2>
-                    <p class="text-[11px] text-slate-500">Tandai ketersediaan dokumen (Ada / Tidak) beserta keterangan atau tautan bukti.</p>
+                    <h2 class="text-base font-black text-slate-900">G. Daftar Periksa 16 Dokumen</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Tandai ketersediaan dokumen (Ada / Tidak) beserta keterangan atau tautan bukti.</p>
                 </div>
                 <div id="containerDokumenG" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
             </section>
@@ -291,16 +309,16 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
-                            <h2 class="text-sm font-black text-slate-900">H. Rekapitulasi Skor &amp; Kategori Otomatis</h2>
-                            <p class="text-[11px] text-slate-500">Rumus KAK: Rata-rata = jumlah skor Kini ÷ jumlah indikator dinilai (tanpa TB). 1,00–1,75 Pra Berkembang • 1,76–2,50 Berkembang • 2,51–3,25 Maju • 3,26–4,00 Unggul.</p>
+                            <h2 class="text-base font-black text-slate-900">H. Rekapitulasi Skor &amp; Kategori Otomatis</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Rumus KAK: Rata-rata = jumlah skor Kini ÷ jumlah indikator dinilai (tanpa TB). 1,00–1,75 Pra Berkembang • 1,76–2,50 Berkembang • 2,51–3,25 Maju • 3,26–4,00 Unggul.</p>
                         </div>
-                        <button type="button" onclick="window.print()" class="no-print px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                        <button type="button" onclick="window.print()" class="no-print px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
                             🖨️ Cetak / Simpan PDF
                         </button>
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-xs border-collapse border border-slate-200">
+                        <table class="w-full text-sm border-collapse border border-slate-200">
                             <thead class="bg-slate-100 text-slate-800">
                                 <tr>
                                     <th class="border border-slate-200 p-2.5 text-left">Aspek</th>
@@ -318,12 +336,12 @@
                     <!-- 3 INDIKATOR TERENDAH OTOMATIS -->
                     <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-black text-amber-900">📉 Deteksi Otomatis 3 Indikator Terendah (Skor Kini)</span>
-                            <button type="button" onclick="salinTerendahKeKesenjangan()" class="no-print px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-[11px] font-bold hover:bg-amber-100">
+                            <span class="text-base font-black text-amber-900">📉 Deteksi Otomatis 3 Indikator Terendah (Skor Kini)</span>
+                            <button type="button" onclick="salinTerendahKeKesenjangan()" class="no-print px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold hover:bg-amber-100">
                                 Salin ke Kolom Kesenjangan
                             </button>
                         </div>
-                        <div id="boxIndikatorTerendah" class="text-xs text-amber-900 space-y-1"></div>
+                        <div id="boxIndikatorTerendah" class="text-sm text-amber-900 space-y-1"></div>
                     </div>
                 </div>
 
@@ -331,20 +349,20 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                         <div>
-                            <h3 class="text-sm font-black text-slate-900">Ringkasan Angket Masuk (Bagian F1 Guru &amp; F2 Murid)</h3>
-                            <p class="text-[11px] text-slate-500">Data otomatis ditarik dari <a href="angket-sekmod.html" target="_blank" class="text-indigo-600 font-bold underline">angket-sekmod.html</a>.</p>
+                            <h3 class="text-base font-black text-slate-900">Ringkasan Angket Masuk (Bagian F1 Guru &amp; F2 Murid)</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Data otomatis ditarik dari <a href="angket-sekmod.html" target="_blank" class="text-indigo-600 font-bold underline">angket-sekmod.html</a>.</p>
                         </div>
-                        <button type="button" onclick="muatRekapAngket()" class="no-print px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">🔄 Segarkan Angket</button>
+                        <button type="button" onclick="muatRekapAngket()" class="no-print px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">🔄 Segarkan Angket</button>
                     </div>
-                    <div id="boxRekapAngket" class="text-xs text-slate-600">Memuat data angket...</div>
+                    <div id="boxRekapAngket" class="text-sm text-slate-600">Memuat data angket...</div>
                 </div>
 
                 <!-- NARASI REKOMENDASI & TANDA TANGAN -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-                    <h3 class="text-sm font-black text-slate-900 border-b border-slate-100 pb-2">Analisis, Rekomendasi &amp; Tindak Lanjut</h3>
-                    <div id="containerNarasiH" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs"></div>
+                    <h3 class="text-base font-black text-slate-900 border-b border-slate-100 pb-2">Analisis, Rekomendasi &amp; Tindak Lanjut</h3>
+                    <div id="containerNarasiH" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm"></div>
 
-                    <div class="pt-4 border-t border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                    <div class="pt-4 border-t border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                         <div>
                             <label class="block font-bold text-slate-700 mb-1">Fasilitator</label>
                             <input type="text" id="ttd_fasilitator" placeholder="Nama Fasilitator" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 font-semibold">
@@ -367,10 +385,10 @@
 
             <!-- BOTTOM SAVE BAR -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs no-print">
-                <div class="text-xs text-slate-500">
+                <div class="text-sm text-slate-500">
                     Semua data tersimpan terpusat per Sekolah Model dan <strong>dapat diubah kembali kapan saja</strong>.
                 </div>
-                <button type="button" onclick="simpanMonev()" id="btnSimpanBottom" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-sm transition">
+                <button type="button" onclick="simpanMonev()" id="btnSimpanBottom" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-base font-black shadow-sm transition">
                     💾 Simpan Perubahan Sekolah Ini
                 </button>
             </div>
@@ -378,7 +396,7 @@
     </main>
 
     <!-- TOAST -->
-    <div id="toastMsg" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl no-print"></div>
+    <div id="toastMsg" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-xl no-print"></div>
 
     <script>
         const firebaseConfig = {
@@ -621,7 +639,7 @@
             ['A', 'C', 'D', 'E', 'G', 'H'].forEach(k => {
                 document.getElementById(`panel_${k}`).classList.toggle('hidden', k !== tabKey);
                 const btn = document.getElementById(`tabBtn_${k}`);
-                btn.className = (k === tabKey ? 'tab-active' : 'tab-inactive') + ' px-3 py-2 rounded-xl border text-xs font-bold transition';
+                btn.className = (k === tabKey ? 'tab-active' : 'tab-inactive') + ' px-3 py-2 rounded-xl border text-sm font-bold transition';
             });
             if (tabKey === 'H') {
                 hitungRekapH();
@@ -645,24 +663,24 @@
             const container = document.getElementById('containerIndikatorC');
             container.innerHTML = ASPEK_C.map(aspek => `
                 <div class="aspek-c-block border border-slate-200 rounded-xl overflow-hidden" data-aspek="${aspek.kode}">
-                    <div class="bg-indigo-50 px-4 py-2.5 border-b border-indigo-100 font-black text-xs text-indigo-950">${aspek.judul} (${aspek.items.length} Indikator)</div>
+                    <div class="bg-indigo-50 px-4 py-2.5 border-b border-indigo-100 font-black text-sm text-indigo-950">${aspek.judul} (${aspek.items.length} Indikator)</div>
                     <div class="divide-y divide-slate-100">
                         ${aspek.items.map(it => `
                             <div class="p-3 hover:bg-slate-50/70 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
                                 <div class="lg:col-span-5">
                                     <div class="flex items-start gap-2">
-                                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-black text-[11px] flex items-center justify-center shrink-0">${it.no}</span>
+                                        <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-black text-xs sm:text-sm flex items-center justify-center shrink-0">${it.no}</span>
                                         <div>
-                                            <div class="text-[10px] font-bold text-indigo-600 uppercase">${it.sub} • Teknik: ${it.teknik}</div>
-                                            <div class="text-xs font-semibold text-slate-900 leading-snug">${it.teks}</div>
-                                            <div class="text-[10px] text-slate-400 mt-0.5">Bukti diperiksa: ${it.bukti}</div>
+                                            <div class="text-sm font-bold text-indigo-600 uppercase">${it.sub} • Teknik: ${it.teknik}</div>
+                                            <div class="text-sm font-semibold text-slate-900 leading-snug">${it.teks}</div>
+                                            <div class="text-sm text-slate-400 mt-0.5">Bukti diperiksa: ${it.bukti}</div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="lg:col-span-2 grid grid-cols-2 gap-1.5">
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Awal</label>
-                                        <select id="c_awal_${it.no}" onchange="hitungRekapH()" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white">
+                                        <label class="block text-sm font-bold text-slate-500 mb-0.5">Awal</label>
+                                        <select id="c_awal_${it.no}" onchange="hitungRekapH()" class="w-full border border-slate-300 rounded-lg px-2 py-2.5 text-sm font-bold bg-white">
                                             <option value="">-</option>
                                             <option value="1">1</option>
                                             <option value="2">2</option>
@@ -671,8 +689,8 @@
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Kini</label>
-                                        <select id="c_kini_${it.no}" onchange="cekBuktiWarning(${it.no}); hitungRekapH();" class="w-full border border-indigo-300 rounded-lg px-2 py-1.5 text-xs font-black bg-indigo-50/40 text-indigo-900">
+                                        <label class="block text-sm font-bold text-slate-700 mb-0.5">Kini</label>
+                                        <select id="c_kini_${it.no}" onchange="cekBuktiWarning(${it.no}); hitungRekapH();" class="w-full border border-indigo-300 rounded-lg px-2 py-2.5 text-base font-black bg-indigo-50/40 text-indigo-900">
                                             <option value="">-</option>
                                             <option value="1">1</option>
                                             <option value="2">2</option>
@@ -683,9 +701,9 @@
                                     </div>
                                 </div>
                                 <div class="lg:col-span-5">
-                                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Bukti / Catatan</label>
-                                    <input type="text" id="c_bukti_${it.no}" oninput="cekBuktiWarning(${it.no})" placeholder="Nama dokumen / temuan / tautan bukti..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium">
-                                    <div id="c_warn_${it.no}" class="hidden text-[10px] font-bold text-amber-700 mt-1">⚠️ Skor ≥ 2 wajib didukung bukti (tanpa bukti maks skor 1).</div>
+                                    <label class="block text-sm font-bold text-slate-500 mb-0.5">Bukti / Catatan</label>
+                                    <input type="text" id="c_bukti_${it.no}" oninput="cekBuktiWarning(${it.no})" placeholder="Nama dokumen / temuan / tautan bukti..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2.5 text-sm font-medium">
+                                    <div id="c_warn_${it.no}" class="hidden text-sm font-bold text-amber-700 mt-1">⚠️ Skor ≥ 2 wajib didukung bukti (tanpa bukti maks skor 1).</div>
                                 </div>
                             </div>
                         `).join('')}
@@ -713,12 +731,12 @@
         function renderWawancaraE() {
             document.getElementById('containerWawancaraE').innerHTML = WAWANCARA_SECTIONS.map(sec => `
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
-                    <div class="bg-slate-100 px-4 py-2 font-black text-xs text-slate-800 border-b border-slate-200">${sec.judul}</div>
+                    <div class="bg-slate-100 px-4 py-2 font-black text-sm text-slate-800 border-b border-slate-200">${sec.judul}</div>
                     <div class="p-4 space-y-3">
                         ${sec.qs.map((q, i) => `
                             <div>
-                                <label class="block text-xs font-bold text-slate-800 mb-1">${i + 1}. ${q}</label>
-                                <textarea id="e_${sec.kode}_${i + 1}" rows="2" placeholder="Ringkasan jawaban &amp; bukti yang disebutkan..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+                                <label class="block text-sm font-bold text-slate-800 mb-1">${i + 1}. ${q}</label>
+                                <textarea id="e_${sec.kode}_${i + 1}" rows="2" placeholder="Ringkasan jawaban &amp; bukti yang disebutkan..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium"></textarea>
                             </div>
                         `).join('')}
                     </div>
@@ -730,7 +748,7 @@
             document.getElementById('containerDokumenG').innerHTML = DOKUMEN_G.map((dok, i) => {
                 const no = i + 1;
                 return `
-                <div class="p-3 bg-white grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+                <div class="p-3 bg-white grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-sm">
                     <div class="sm:col-span-5 font-semibold text-slate-800">
                         <span class="font-black text-slate-400 mr-1.5">${no}.</span>${dok}
                     </div>
@@ -743,7 +761,7 @@
                         </label>
                     </div>
                     <div class="sm:col-span-5">
-                        <input type="text" id="g_ket_${no}" placeholder="Keterangan / tautan dokumen..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                        <input type="text" id="g_ket_${no}" placeholder="Keterangan / tautan dokumen..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2.5 text-sm">
                     </div>
                 </div>
                 `;
@@ -754,7 +772,7 @@
             document.getElementById('containerNarasiH').innerHTML = NARASI_H.map(n => `
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">${n.label}</label>
-                    <textarea id="${n.id}" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium"></textarea>
+                    <textarea id="${n.id}" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium"></textarea>
                 </div>
             `).join('');
         }
@@ -771,31 +789,31 @@
             container.innerHTML = gObservasiList.map((obs, idx) => `
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <div class="bg-indigo-50/70 px-4 py-2.5 border-b border-indigo-100 flex items-center justify-between">
-                        <span class="text-xs font-black text-indigo-950">Observasi Kelas #${idx + 1}</span>
-                        ${gObservasiList.length > 1 ? `<button type="button" onclick="hapusKelasObservasi(${idx})" class="no-print text-[11px] font-bold text-rose-600 hover:underline">Hapus Kelas</button>` : ''}
+                        <span class="text-base font-black text-indigo-950">Observasi Kelas #${idx + 1}</span>
+                        ${gObservasiList.length > 1 ? `<button type="button" onclick="hapusKelasObservasi(${idx})" class="no-print text-xs sm:text-sm font-bold text-rose-600 hover:underline">Hapus Kelas</button>` : ''}
                     </div>
                     <div class="p-4 space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
-                            <input type="text" value="${escapeHtml(obs.guru)}" oninput="gObservasiList[${idx}].guru=this.value" placeholder="Nama Guru" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
-                            <input type="text" value="${escapeHtml(obs.kelas_mapel)}" oninput="gObservasiList[${idx}].kelas_mapel=this.value" placeholder="Kelas / Mapel" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
-                            <input type="text" value="${escapeHtml(obs.materi)}" oninput="gObservasiList[${idx}].materi=this.value" placeholder="Materi" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
-                            <input type="text" value="${escapeHtml(obs.waktu)}" oninput="gObservasiList[${idx}].waktu=this.value" placeholder="Waktu (mis. 09.15-10.00)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-sm">
+                            <input type="text" value="${escapeHtml(obs.guru)}" oninput="gObservasiList[${idx}].guru=this.value" placeholder="Nama Guru" class="border border-slate-300 rounded-lg px-2.5 py-2.5 font-semibold">
+                            <input type="text" value="${escapeHtml(obs.kelas_mapel)}" oninput="gObservasiList[${idx}].kelas_mapel=this.value" placeholder="Kelas / Mapel" class="border border-slate-300 rounded-lg px-2.5 py-2.5 font-semibold">
+                            <input type="text" value="${escapeHtml(obs.materi)}" oninput="gObservasiList[${idx}].materi=this.value" placeholder="Materi" class="border border-slate-300 rounded-lg px-2.5 py-2.5 font-semibold">
+                            <input type="text" value="${escapeHtml(obs.waktu)}" oninput="gObservasiList[${idx}].waktu=this.value" placeholder="Waktu (mis. 09.15-10.00)" class="border border-slate-300 rounded-lg px-2.5 py-2.5 font-semibold">
                         </div>
                         <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
                             ${ASPEK_OBSERVASI.map((teks, aIdx) => {
                                 const no = aIdx + 1;
                                 const cur = (obs.aspek && obs.aspek[`a${no}`]) || { skor: '', fakta: '' };
                                 return `
-                                <div class="p-2.5 bg-white grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+                                <div class="p-2.5 bg-white grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-sm">
                                     <div class="sm:col-span-5 font-medium text-slate-800"><span class="font-bold text-slate-400 mr-1">${no}.</span>${teks}</div>
                                     <div class="sm:col-span-2">
-                                        <select onchange="setObsAspek(${idx},${no},'skor',this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white">
+                                        <select onchange="setObsAspek(${idx},${no},'skor',this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold bg-white">
                                             <option value="">Skor</option>
                                             ${['1','2','3','4','TB'].map(v => `<option value="${v}" ${cur.skor === v ? 'selected' : ''}>${v}</option>`).join('')}
                                         </select>
                                     </div>
                                     <div class="sm:col-span-5">
-                                        <input type="text" value="${escapeHtml(cur.fakta)}" oninput="setObsAspek(${idx},${no},'fakta',this.value)" placeholder="Fakta yang terlihat/terdengar..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-xs">
+                                        <input type="text" value="${escapeHtml(cur.fakta)}" oninput="setObsAspek(${idx},${no},'fakta',this.value)" placeholder="Fakta yang terlihat/terdengar..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1 text-sm">
                                     </div>
                                 </div>`;
                             }).join('')}
@@ -908,12 +926,12 @@
 
                 window._angketEntries = entries;
                 const detailRows = entries.map((r, idx) => `
-                    <div class="py-2 px-3 flex items-center justify-between gap-2 text-xs">
+                    <div class="py-2 px-3 flex items-center justify-between gap-2 text-sm">
                         <div class="min-w-0">
                             <span class="font-bold text-slate-800">${escapeHtml(r.nama)}</span>
                             <span class="text-slate-500"> • ${r.peran === 'guru' ? 'F1 Guru' : 'F2 Murid'}${r.kelas_mapel ? ' (' + escapeHtml(r.kelas_mapel) + ')' : ''} • Skor: <strong>${r.rata_rata ?? '-'}</strong></span>
                         </div>
-                        <button type="button" onclick="hapusRespondenAngket(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0">
+                        <button type="button" onclick="hapusRespondenAngket(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold shrink-0">
                             Hapus
                         </button>
                     </div>
@@ -922,11 +940,11 @@
                 box.innerHTML = `
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                         <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
-                            <div class="text-[11px] font-bold text-indigo-700">Angket F1 (Guru / Pendidik)</div>
+                            <div class="text-xs sm:text-sm font-bold text-indigo-700">Angket F1 (Guru / Pendidik)</div>
                             <div class="text-base font-black text-indigo-950 mt-0.5">${gurus.length} Responden • Rata-rata: ${avg(gurus)} / 4.00</div>
                         </div>
                         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                            <div class="text-[11px] font-bold text-emerald-700">Angket F2 (Murid)</div>
+                            <div class="text-xs sm:text-sm font-bold text-emerald-700">Angket F2 (Murid)</div>
                             <div class="text-base font-black text-emerald-950 mt-0.5">${murids.length} Responden • Rata-rata: ${avg(murids)} / 4.00</div>
                         </div>
                     </div>
@@ -934,7 +952,7 @@
                     ${bantuan ? `<div class="mt-2"><strong class="text-slate-800">Bantuan yang Diperlukan Guru:</strong><ul class="list-disc pl-5 mt-1 space-y-0.5">${bantuan}</ul></div>` : ''}
                     ${entries.length ? `
                         <details class="mt-3 border border-slate-200 rounded-xl bg-slate-50/70 overflow-hidden no-print">
-                            <summary class="px-3 py-2 cursor-pointer text-xs font-bold text-slate-700 hover:bg-slate-100">
+                            <summary class="px-3 py-2 cursor-pointer text-sm font-bold text-slate-700 hover:bg-slate-100">
                                 📋 Lihat / Kelola Daftar Responden (${entries.length} isian)
                             </summary>
                             <div class="divide-y divide-slate-200 bg-white">${detailRows}</div>
@@ -1191,7 +1209,7 @@
                 alert('Gagal menyimpan: ' + err.message);
             } finally {
                 btnTop.disabled = false; btnBot.disabled = false;
-                btnTop.textContent = '💾 Simpan Perubahan'; btnBot.textContent = '💾 Simpan Perubahan Sekolah Ini';
+                btnTop.innerHTML = '💾 <span class="hidden sm:inline">Simpan Perubahan</span><span class="sm:hidden">Simpan</span>'; btnBot.textContent = '💾 Simpan Perubahan Sekolah Ini';
             }
         }
 
